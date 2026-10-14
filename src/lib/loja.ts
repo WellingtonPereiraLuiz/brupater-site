@@ -20,10 +20,13 @@ import { copiaProfunda, rotaInterna } from "./util";
 import {
   lerCache,
   ouvirConteudo,
+  listarHistorico,
   restaurarPadrao,
+  restaurarVersao,
   salvarConteudo,
   salvarLocal,
   type CopiaRemota,
+  type ItemHistorico,
 } from "./firebase/conteudoRemoto";
 import { MODO_LOCAL } from "./firebase/projetos";
 
@@ -285,5 +288,16 @@ export async function lojaRestaurarPadrao(baseMs: number | null, uid: string): P
     return;
   }
   await restaurarPadrao(padrao, baseMs, uid);
+  await aguardarCopiaNova(baseMs);
+}
+
+/** As últimas versões guardadas antes de cada salvamento (só admins conseguem ler). */
+export function lojaHistorico(quantos = 10): Promise<ItemHistorico[]> {
+  return listarHistorico(quantos);
+}
+
+/** Volta para uma versão do histórico. A versão atual também vai para o histórico antes. */
+export async function lojaRestaurarVersao(id: string, baseMs: number | null, uid: string): Promise<void> {
+  await restaurarVersao(id, baseMs, uid);
   await aguardarCopiaNova(baseMs);
 }
