@@ -30,6 +30,7 @@ npm run dev        # http://localhost:3000
 | `npm run verificar` | Lint + tipos + build (rodar antes de cada push) |
 | `npm run test:formato` | Confere se o conteúdo padrão pode ir para o Firestore |
 | `npm run emuladores` / `npm run test:regras` | Firebase local (exige Java) e testes das regras de segurança |
+| `npm run monitorar` | Confere se o site e o banco estão no ar (o mesmo que roda a cada 15 min no GitHub; ver `docs/monitoramento/guia.md`) |
 
 ## Páginas (endereços)
 
