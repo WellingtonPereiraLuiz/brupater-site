@@ -1,5 +1,5 @@
 # Publica uma prévia do site no GitHub Pages a cada push na main.
-# Endereço: https://trirreme-tri.github.io/brupater-site/
+# Endereço: https://wellingtonpereiraluiz.github.io/brupater-site/
 #
 # O GitHub Pages só serve arquivos prontos e numa subpasta (/brupater-site),
 # por isso usamos o modo estático com NEXT_PUBLIC_BASE_PATH.

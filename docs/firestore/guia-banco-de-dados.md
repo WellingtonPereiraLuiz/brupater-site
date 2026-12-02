@@ -10,14 +10,14 @@ O visual do site foi aprovado em outubro de 2026. Daqui em diante, mudança de d
 
 Este guia junta o contexto do projeto, o que já foi feito, as regras combinadas e uma proposta de como guardar cada informação. Onde algo ainda não foi decidido, está escrito como pergunta aberta.
 
-**Atualização de 09/10/2026:** a stack já foi migrada. O site agora é Next.js 16 + TypeScript, no repositório Trirreme-Tri/brupater-site (commit 521e7fe). O visual continua igual ao aprovado. O banco entra nessa stack nova, e os arquivos citados neste guia já são os novos (src/...).
+**Atualização de 09/10/2026:** a stack já foi migrada. O site agora é Next.js 16 + TypeScript, no repositório WellingtonPereiraLuiz/brupater-site (commit 521e7fe). O visual continua igual ao aprovado. O banco entra nessa stack nova, e os arquivos citados neste guia já são os novos (src/...).
 
 ## Contexto do projeto
 
 - **Cliente:** Brunna Paternostro (Bru), @_.brupater no Instagram, ilustradora e designer gráfica ("Illustrator & Graphic Design").
 - **O que é:** site institucional com visual cinematográfico. Ele junta os links dela, mostra o portfólio, a agenda de encomendas e uma calculadora de preços. Tem também um painel para a Bru editar tudo sozinha.
 - **Equipe TRIRREME:** Wellington (desenvolvimento e contato com a cliente), Leo Eliel (banco de dados) e Bryan Serafim (monitoramento 24h).
-- **Repositório:** github.com/Trirreme-Tri/brupater-site (nome novo; a versão antiga em HTML puro está no histórico, commit b90c44a).
+- **Repositório:** github.com/WellingtonPereiraLuiz/brupater-site (nome novo; a versão antiga em HTML puro está no histórico, commit b90c44a).
 - **Stack:** Next.js 16 (App Router) + TypeScript + React 19. O conteúdo ainda fica no localStorage do navegador.
 - **Hospedagem:** agora no Firebase; depois na Hostinger, com domínio próprio. O GitHub Pages não serve mais o site.
 - **Dois jeitos de gerar o site, mesmo código:** `npm run build` (com servidor: Firebase App Hosting, exige plano Blaze) e `npm run build:estatico` (arquivos prontos em `out/`: Firebase Hosting no plano grátis). A escolha é dos sócios.
@@ -61,7 +61,7 @@ Estas regras valem para qualquer mudança, inclusive a do banco. O processo téc
 ### Regras da cliente
 
 - Nunca escrever "protótipo" em lugar nenhum do site.
-- Rodapé sempre com "Site desenvolvido pela TRIRREME", com link para trirreme.com.
+- Rodapé sempre com "Site desenvolvido por Wellington Pereira Luiz", com link para o portfólio dele (`src/lib/creditos.ts`).
 - Nada de "cenas" no site: o termo foi removido a pedido.
 - O painel é só da Bru e do Wellington.
 - O pedido principal vai para o WhatsApp dela (5511964881678). "Copiar resumo" é para o Instagram.
