@@ -47,5 +47,13 @@ export const EH_EMULADOR = AMBIENTE === "emulador";
 
 /** Sem projectId o site funciona só com cópia local + PADRAO, sem quebrar. */
 export function configPronta(): boolean {
-  return Boolean(CONFIGS[AMBIENTE].projectId);
+  return Boolean(CONFIGS[AMBIENTE].projectId && CONFIGS[AMBIENTE].apiKey);
 }
+
+/**
+ * MODO LOCAL: o Firebase do ambiente ainda não foi preenchido.
+ * O painel entra com o usuário e a senha de src/lib/acessoPainel.ts e salva
+ * no navegador de quem editou (como antes do banco). Assim que o firebaseConfig
+ * for colado acima, o site passa a usar o Firestore e o login do Firebase sozinho.
+ */
+export const MODO_LOCAL = !configPronta();

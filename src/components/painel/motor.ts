@@ -16,6 +16,8 @@
  *
  * Login: Firebase Authentication (e-mail e senha). Salvar grava no Firestore;
  * quem pode gravar é decidido pelas regras de segurança (coleção admins).
+ * MODO LOCAL (Firebase ainda não configurado): login com o usuário e a senha
+ * de src/lib/acessoPainel.ts, e salvar grava só neste navegador.
  */
 import { PADRAO, OPCOES_FONTES, TAMANHOS_IMAGEM } from "@/lib/conteudo/padrao";
 import type { Site } from "@/lib/conteudo/tipos";
@@ -28,6 +30,8 @@ import { MESES, dataExtenso, estadoAgenda, estadoSessao } from "@/lib/agenda";
 import { embedMusica } from "@/lib/musica";
 import { enviarRedefinicao, entrar, ouvirUsuario, sair as sairDoFirebase, type Usuario } from "@/lib/firebase/auth";
 import { mensagemDeErro } from "@/lib/firebase/erros";
+import { MODO_LOCAL } from "@/lib/firebase/projetos";
+import { DESENVOLVEDOR } from "@/lib/creditos";
 import { liberarConteudo } from "@/lib/firebase/antiPiscada";
 
 type Opts = {
@@ -515,7 +519,7 @@ export function iniciarPainel(): () => void {
       '<div class="am-corpo"><p class="am-titulo">Projetos</p><p style="color:' + esc(mo.textoSuave) + '">Texto menor, legendas e descrições.</p>' +
       '<span class="am-btn" style="background:' + esc(ap.cores.rosa) + '">Fazer encomenda</span></div>' +
       '<div class="am-faixa" style="background:' + esc(mo.secao) + '"></div>' +
-      '<div class="am-rodape" style="background:' + esc(mo.rodape) + ";color:" + esc(mo.rodapeTexto) + '">Rodapé · Site desenvolvido pela TRIRREME</div></div>';
+      '<div class="am-rodape" style="background:' + esc(mo.rodape) + ";color:" + esc(mo.rodapeTexto) + '">Rodapé · Site desenvolvido por ' + esc(DESENVOLVEDOR.nome) + "</div></div>";
     const coresModo = '<div class="grade-cores">' + Object.keys(NOMES_MODO).map((k) =>
       campo("aparencia.modos." + m + "." + k, NOMES_MODO[k][0], { tipo: "cor", ajuda: NOMES_MODO[k][1] })).join("") + "</div>";
     const cores = '<div class="grade-cores">' + Object.keys(NOMES_CORES).map((k) =>
@@ -726,7 +730,9 @@ export function iniciarPainel(): () => void {
         baixar("site-brupater-" + hojeTxt() + ".json", JSON.stringify(rascunho, null, 2)); return;
       }
       if (alvo.closest("[data-restaurar]")) {
-        if (!confirm("Isso volta o site para a versão original para todos os visitantes (a versão atual fica guardada no histórico). Continuar?")) return;
+        if (!confirm(MODO_LOCAL
+          ? "Isso apaga todas as mudanças feitas no painel e volta o site para a versão original neste navegador. Continuar?"
+          : "Isso volta o site para a versão original para todos os visitantes (a versão atual fica guardada no histórico). Continuar?")) return;
         if (!usuario || ocupado) return;
         ocupado = true;
         lojaRestaurarPadrao(baseMs, usuario.uid)
@@ -755,7 +761,7 @@ export function iniciarPainel(): () => void {
         .then(() => {
           SITE = copiaProfunda(rascunho); baseMs = lojaAtualizadoEmMs();
           limparSujo(); agendarPrevia();
-          toast("Salvo! O site já mostra as mudanças para todos os visitantes.");
+          toast(MODO_LOCAL ? "Salvo! Neste navegador o site já mostra as mudanças." : "Salvo! O site já mostra as mudanças para todos os visitantes.");
         })
         .catch((err) => toast(mensagemDeErro(err), true))
         .finally(() => { ocupado = false; btn.disabled = false; btn.textContent = rotulo; });

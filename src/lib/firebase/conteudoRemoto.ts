@@ -89,7 +89,16 @@ export function ouvirConteudo(
   aoReceber: (copia: CopiaRemota | null) => void,
   aoFalhar?: (motivo: MotivoFalha, erro?: unknown) => void,
 ): Unsubscribe {
-  if (!noNavegador() || !configPronta()) return () => {};
+  if (!noNavegador()) return () => {};
+  if (!configPronta()) {
+    // MODO LOCAL: não há banco. Escuta só o que o painel salvou em outra aba
+    // deste navegador, para o site aberto ao lado se redesenhar sozinho.
+    const aoMudarArmazenamento = (e: StorageEvent) => {
+      if (e.key === CHAVE_CACHE) aoReceber(lerCache());
+    };
+    window.addEventListener("storage", aoMudarArmazenamento);
+    return () => window.removeEventListener("storage", aoMudarArmazenamento);
+  }
 
   let recebeu = false;
   const timer = window.setTimeout(() => {
@@ -131,6 +140,27 @@ export class ConflitoDeEdicao extends Error {
     this.name = "ConflitoDeEdicao";
     this.salvoPor = salvoPor;
   }
+}
+
+export class SemEspacoLocal extends Error {
+  constructor() {
+    super("O navegador não tem espaço para guardar tudo.");
+    this.name = "SemEspacoLocal";
+  }
+}
+
+/**
+ * MODO LOCAL (Firebase ainda não configurado): grava o site só neste navegador,
+ * no mesmo lugar do cache. O site aberto neste navegador já mostra as mudanças.
+ */
+export function salvarLocal(site: Site): CopiaRemota {
+  const copia: CopiaRemota = { site, atualizadoEmMs: Date.now(), atualizadoPor: "local" };
+  try {
+    window.localStorage.setItem(CHAVE_CACHE, JSON.stringify(copia));
+  } catch {
+    throw new SemEspacoLocal();
+  }
+  return copia;
 }
 
 function idHistorico(uid: string): string {

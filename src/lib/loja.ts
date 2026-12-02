@@ -6,6 +6,9 @@
  * todos os visitantes. A última cópia recebida fica em cache no navegador, para
  * a próxima visita abrir já com o conteúdo certo.
  *
+ * MODO LOCAL (Firebase ainda não configurado, ver firebase/projetos.ts): o
+ * painel salva só no navegador de quem editou, como antes do banco.
+ *
  * Só este arquivo e useSite.ts conversam com o armazenamento. O rascunho da
  * prévia do painel continua local (PREVIA_CHAVE).
  *
@@ -19,12 +22,15 @@ import {
   ouvirConteudo,
   restaurarPadrao,
   salvarConteudo,
+  salvarLocal,
   type CopiaRemota,
 } from "./firebase/conteudoRemoto";
+import { MODO_LOCAL } from "./firebase/projetos";
 
-/* Chave antiga do localStorage (v2). O site público não lê mais daqui: o
-   conteúdo vem do Firestore. Fica só para o painel não perder o que a Bru
-   salvou neste navegador antes do banco (o dado nunca é apagado). */
+/* Chave antiga do localStorage (v2). Com o Firestore ligado, o site não lê
+   mais daqui. No MODO LOCAL (Firebase ainda não configurado) ela é lida quando
+   não há cópia nova, para não sumir o que a Bru salvou neste navegador antes
+   (o dado nunca é apagado). */
 export const LOJA_CHAVE = "brupater:site:v2";
 
 /* Prévia ao vivo do painel: o painel grava o rascunho (ainda não salvo) em
@@ -42,9 +48,26 @@ let versaoRemoto = 0;
 const ouvintes = new Set<() => void>();
 let pararEscuta: (() => void) | null = null;
 
+function lerAntigo(): CopiaRemota | null {
+  try {
+    const bruto = window.localStorage.getItem(LOJA_CHAVE);
+    const site = bruto ? JSON.parse(bruto) : null;
+    return site && typeof site === "object" ? { site, atualizadoEmMs: null, atualizadoPor: null } : null;
+  } catch {
+    return null;
+  }
+}
+
 function copiaRemota(): CopiaRemota | null {
-  if (remoto === undefined) remoto = lerCache();
+  if (remoto === undefined) remoto = lerCache() ?? (MODO_LOCAL && typeof window !== "undefined" ? lerAntigo() : null);
   return remoto;
+}
+
+/* MODO LOCAL: guarda no navegador e avisa quem está ouvindo (o painel e o site). */
+function guardarLocal(site: Site): void {
+  remoto = salvarLocal(site);
+  versaoRemoto++;
+  ouvintes.forEach((f) => f());
 }
 
 /** muda a cada cópia nova recebida (para o useSite saber quando recalcular) */
@@ -212,11 +235,15 @@ export function lojaCarregar(): Site {
 }
 
 /**
- * Grava no Firestore (só com a Bru ou o Wellington logados). Lança erro se não conseguir; traduzir com mensagemDeErro().
+ * Grava no Firestore, só com a Bru ou o Wellington logados (no MODO LOCAL, só neste navegador). Lança erro se não conseguir; traduzir com mensagemDeErro().
  * baseMs = lojaAtualizadoEmMs() de quando o painel carregou o conteúdo que está sendo editado: se outra pessoa
  * salvou depois, o salvamento é recusado (ConflitoDeEdicao) em vez de sobrescrever.
  */
 export async function lojaSalvar(site: Site, baseMs: number | null, uid: string): Promise<void> {
+  if (MODO_LOCAL) {
+    guardarLocal(site);
+    return;
+  }
   await salvarConteudo(site, baseMs, uid);
   await aguardarCopiaNova(baseMs);
 }
@@ -253,6 +280,10 @@ export function lojaPrevia(site: Site): boolean {
 export async function lojaRestaurarPadrao(baseMs: number | null, uid: string): Promise<void> {
   const padrao = copiaProfunda(PADRAO);
   padrao.migracoes = MIGRACOES.map((m) => m.id);
+  if (MODO_LOCAL) {
+    guardarLocal(padrao);
+    return;
+  }
   await restaurarPadrao(padrao, baseMs, uid);
   await aguardarCopiaNova(baseMs);
 }

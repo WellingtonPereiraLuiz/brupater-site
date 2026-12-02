@@ -11,6 +11,9 @@ import type { ReactNode } from "react";
 import { useMontado, useSite } from "@/lib/useSite";
 import { TAMANHOS_IMAGEM } from "@/lib/conteudo/padrao";
 import { brl, img, rota } from "@/lib/util";
+import { CreditoDev } from "@/components/site/CreditoDev";
+import { MODO_LOCAL } from "@/lib/firebase/projetos";
+import { SENHA, USUARIO } from "@/lib/acessoPainel";
 
 const NOMES_CORES: Record<string, [string, string]> = {
   rosa: ["Rosa choque", "botões, etiquetas e destaques"],
@@ -84,8 +87,18 @@ export function Apresentacao() {
               <p className="rotulo">seu painel (só você e o Wellington)</p>
               <LinkCompleto base={base} caminho="/admin" />
               <div className="acesso">
-                <p><b>Acesso do painel</b></p>
-                <p>Entre com o seu e-mail e a senha que você criou. Esqueceu? Use &quot;Esqueci a senha&quot; na tela de entrada.</p>
+                {MODO_LOCAL ? (
+                  <>
+                    <p><b>Acesso do painel</b> (o Wellington cria um definitivo pra você depois)</p>
+                    <code>Usuário: <span id="usuario">{USUARIO}</span></code>
+                    <code>Senha: <span id="senha">{SENHA}</span></code>
+                  </>
+                ) : (
+                  <>
+                    <p><b>Acesso do painel</b></p>
+                    <p>Entre com o seu e-mail e a senha que você criou. Esqueceu? Use &quot;Esqueci a senha&quot; na tela de entrada.</p>
+                  </>
+                )}
               </div>
               <a className="btn" href={rota("/admin")} target="_blank" rel="noopener">Abrir o painel</a>
             </div>
@@ -209,12 +222,16 @@ export function Apresentacao() {
 
           <h3 className="fluxo-t">O painel</h3>
           <ol className="fluxo">
-            <li><b>Entra</b><span>Com o usuário e a senha lá de cima.</span></li>
+            <li><b>Entra</b><span>{MODO_LOCAL ? "Com o usuário e a senha lá de cima." : "Com o seu e-mail e a sua senha."}</span></li>
             <li><b>Muda</b><span>Agenda, preços, artes, textos, cores, fontes.</span></li>
             <li><b>Confere</b><span>O botão &quot;Prévia&quot; mostra o site com as mudanças antes de salvar, no modo claro ou escuro, no celular ou no computador.</span></li>
             <li><b>Salva</b><span>Uma barra aparece embaixo. Clicou em &quot;Salvar alterações&quot;, o site muda na hora.</span></li>
           </ol>
-          <p className="bloco-sub"><b>Por enquanto</b>, o que você salva no painel fica guardado no navegador em que você editou (é pra testar e decidir como quer). Quando o site ganhar o banco de dados, que é a próxima etapa, as mudanças passam a valer pra todo mundo que visitar.</p>
+          {MODO_LOCAL ? (
+            <p className="bloco-sub"><b>Por enquanto</b>, o que você salva no painel fica guardado no navegador em que você editou (é pra testar e decidir como quer). Quando o site ganhar o banco de dados, que é a próxima etapa, as mudanças passam a valer pra todo mundo que visitar.</p>
+          ) : (
+            <p className="bloco-sub">O que você salva no painel vale na hora pra todo mundo que visitar o site. A versão anterior fica guardada, então nada se perde.</p>
+          )}
         </section>
 
         {/* 7. estrutura */}
@@ -281,7 +298,7 @@ export function Apresentacao() {
           <p className="fim">Fim</p>
           <p className="fim-sub">com carinho &#9825;</p>
           <div className="creditos"><span>Documento preparado pelo <b>Wellington</b> sobre o seu site</span></div>
-          <p className="trirreme">Site desenvolvido pela <a href="https://trirreme.com" target="_blank" rel="noopener">TRIRREME</a></p>
+          <CreditoDev />
         </div>
       </footer>
     </div>

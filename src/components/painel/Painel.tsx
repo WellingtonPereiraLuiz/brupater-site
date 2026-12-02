@@ -8,6 +8,8 @@
 import { useEffect } from "react";
 import { iniciarPainel } from "./motor";
 import { img, rota } from "@/lib/util";
+import { CreditoDev } from "@/components/site/CreditoDev";
+import { MODO_LOCAL } from "@/lib/firebase/projetos";
 
 export function Painel() {
   useEffect(() => iniciarPainel(), []);
@@ -22,11 +24,12 @@ export function Painel() {
           <p className="rotulo">área restrita</p>
           <h1 className="t-cinema">Painel da Bru</h1>
           <p className="login-sub">Entre pra editar o site: agenda, preços, galeria, textos, cores e fontes.</p>
-          <label className="campo"><span>E-mail</span><input id="login-usuario" type="email" autoComplete="username" required /></label>
+          {/* modo local (Firebase ainda não configurado): usuário simples; com Firebase: e-mail */}
+          <label className="campo"><span>{MODO_LOCAL ? "Usuário" : "E-mail"}</span><input id="login-usuario" type={MODO_LOCAL ? "text" : "email"} autoComplete="username" required /></label>
           <label className="campo"><span>Senha</span><input id="login-senha" type="password" autoComplete="current-password" required /></label>
-          <p className="erro" id="login-erro" hidden>E-mail ou senha incorretos.</p>
+          <p className="erro" id="login-erro" hidden>{MODO_LOCAL ? "Usuário" : "E-mail"} ou senha incorretos.</p>
           <button className="btn cheio" type="submit">Entrar</button>
-          <button className="login-voltar login-esqueci" type="button" id="login-esqueci">Esqueci a senha</button>
+          <button className="login-voltar login-esqueci" type="button" id="login-esqueci" hidden={MODO_LOCAL}>Esqueci a senha</button>
           {/* link comum (recarrega): o painel e o site usam folhas de estilo diferentes */}
           <a className="login-voltar" href={rota("/")}>&#8592; voltar para o site</a>
         </form>
@@ -102,7 +105,7 @@ export function Painel() {
       <div className="aviso-flutuante" id="toast" role="status" aria-live="polite"></div>
 
       <footer className="rodape rodape-mini">
-        <p className="trirreme">Site desenvolvido pela <a href="https://trirreme.com" target="_blank" rel="noopener">TRIRREME</a></p>
+        <CreditoDev />
       </footer>
     </div>
   );
