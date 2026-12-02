@@ -556,8 +556,11 @@ export function iniciarPainel(): () => void {
     return secao("Cópia de segurança", "Baixe um arquivo com tudo o que está no site (textos, preços, agenda, imagens enviadas). Guarde antes de grandes mudanças.",
         '<div class="botoes"><button type="button" class="btn cheio" data-exportar>Baixar cópia (.json)</button>' +
         '<label class="btn"><input type="file" accept="application/json,.json" data-importar hidden>Restaurar de um arquivo</label></div>') +
-      secao("Versões anteriores", "Cada vez que você salva, a versão de antes fica guardada. Aqui você volta para uma delas.",
-        '<button type="button" class="btn" data-historico>Ver as últimas versões</button><div id="historico-lista" aria-live="polite"></div>') +
+      /* o histórico mora no Firestore: no modo local (sem banco) só avisa que vem depois */
+      (MODO_LOCAL
+        ? secao("Versões anteriores", "Quando o site ganhar o banco de dados, cada salvamento vai guardar a versão de antes, e aqui você vai poder voltar para ela. Por enquanto, use \"Baixar cópia\" antes de grandes mudanças.", "")
+        : secao("Versões anteriores", "Cada vez que você salva, a versão de antes fica guardada. Aqui você volta para uma delas.",
+          '<button type="button" class="btn" data-historico>Ver as últimas versões</button><div id="historico-lista" aria-live="polite"></div>')) +
       secao("Espaço usado", "", '<p class="uso"><b>' + kb + " KB</b> de cerca de 5.000 KB. Imagens enviadas do computador ocupam mais espaço que imagens por link.</p>") +
       secao("Voltar ao começo", "Apaga todas as mudanças e volta o site para a versão entregue.",
         '<button type="button" class="btn perigo" data-restaurar>Restaurar versão original</button>');
