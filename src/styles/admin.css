@@ -161,7 +161,7 @@ body:has(.admin-raiz.em-login) .rodape-mini { display: none; }
 .aviso-flutuante.erro { background: #FF8FB1; color: #2A0613; }
 
 .rodape-mini { padding: 26px 0 30px; }
-.rodape-mini .trirreme { margin: 0; border: 0; padding: 0; }
+.rodape-mini .desenvolvedor { margin: 0; border: 0; padding: 0; }
 
 /* agenda: situação e vagas rápidas */
 .situacao { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 16px; border-radius: 16px; margin-bottom: 16px;

@@ -95,12 +95,12 @@ html[data-movimento="desligado"] .surge { opacity: 1; transform: none; filter: n
 .rodape .fim-sub { font-family: var(--f-mao); font-size: 1.35rem; color: var(--rosa); margin: 6px 0 34px; }
 .rodape .creditos { display: grid; gap: 6px; font-size: .84rem; letter-spacing: .04em; }
 .rodape .creditos b { color: var(--cine-ink); font-weight: 700; }
-.rodape .trirreme {
+.rodape .desenvolvedor {
   margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--cine-line);
   font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
 }
-.rodape .trirreme a { color: var(--cine-ink); font-weight: 800; text-decoration: none; border-bottom: 1px solid var(--rosa); padding-bottom: 2px; }
-.rodape .trirreme a:hover { color: var(--rosa); }
+.rodape .desenvolvedor a { color: var(--cine-ink); font-weight: 800; text-decoration: none; border-bottom: 1px solid var(--rosa); padding-bottom: 2px; }
+.rodape .desenvolvedor a:hover { color: var(--rosa); }
 
 /* ===== lightbox ===== */
 .lb { position: fixed; inset: 0; z-index: 9500; background: rgba(5, 3, 7, .94);

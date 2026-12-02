@@ -823,8 +823,8 @@ body:has(main[data-pagina="aviso"]) { background: var(--casa-bg); color: var(--c
 .aviso-ctas .btn svg { width: 18px; height: 18px; }
 .aviso-assina { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-family: var(--f-cinema); text-transform: uppercase; font-size: 1.1rem; }
 .aviso-assina img { border-radius: 50%; border: 2px solid var(--rosa); }
-.aviso-trirreme { font-size: .78rem; color: var(--casa-soft); }
-.aviso-trirreme a { color: inherit; font-weight: 800; }
+.aviso-desenvolvedor { font-size: .78rem; color: var(--casa-soft); }
+.aviso-desenvolvedor a { color: inherit; font-weight: 800; }
 
 /* ===================== mini player de música (componente Musica) =====================
    Desenho de cinema: o botão é um disco (gira devagar só enquanto toca, com

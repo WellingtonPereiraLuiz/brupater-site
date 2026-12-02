@@ -3,6 +3,7 @@
 import { LinkSite } from "./LinkSite";
 import { useSite } from "@/lib/useSite";
 import { instagramUrl } from "@/lib/contato";
+import { CreditoDev } from "./CreditoDev";
 
 const ITENS = [
   { href: "/", nome: "Início" },
@@ -30,9 +31,7 @@ export function Rodape() {
             <a href={instagramUrl(site)} id="rod-ig" target="_blank" rel="noopener">@{p.instagram}</a>
           </span>
         </div>
-        <p className="trirreme">
-          Site desenvolvido pela <a href="https://trirreme.com" target="_blank" rel="noopener">TRIRREME</a>
-        </p>
+        <CreditoDev />
       </div>
     </footer>
   );

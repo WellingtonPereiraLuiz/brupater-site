@@ -10,6 +10,7 @@ import { useSite } from "@/lib/useSite";
 import { img, rota } from "@/lib/util";
 import { contatoTemWhats, instagramUrl } from "@/lib/contato";
 import { Icone } from "@/components/site/Icone";
+import { CreditoDev } from "@/components/site/CreditoDev";
 
 export function AvisoPagina({ tipo, tentarDeNovo }: { tipo: TipoAviso; tentarDeNovo?: () => void }) {
   const site = useSite();
@@ -57,7 +58,7 @@ export function AvisoPagina({ tipo, tentarDeNovo }: { tipo: TipoAviso; tentarDeN
         <p className="aviso-assina">
           <img src={img(p.avatar) || img("assets/avatar.webp")} alt="" width={34} height={34} /> {p.nome || ""}
         </p>
-        <p className="aviso-trirreme">Site desenvolvido pela <a href="https://trirreme.com" target="_blank" rel="noopener">TRIRREME</a></p>
+        <CreditoDev className="aviso-desenvolvedor" />
       </div>
     </main>
   );
