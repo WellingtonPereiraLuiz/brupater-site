@@ -16,7 +16,7 @@
     "build:estatico:staging": "cross-env NEXT_PUBLIC_FIREBASE_AMBIENTE=staging npm run build:estatico",
     "deploy:staging": "npm run build:estatico:staging && firebase deploy --project staging --only hosting,firestore",
     "test:formato": "node --test tests/formato/padrao.test.mjs",
-    "monitorar": "node ferramentas/monitorar.mjs"
+    "monitorar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ferramentas/monitorar.mjs"
   },
   "dependencies": {
     "firebase": "^13.0.0",

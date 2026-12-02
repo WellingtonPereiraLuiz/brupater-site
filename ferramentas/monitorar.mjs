@@ -7,7 +7,7 @@
  *   MONITORAR_URL=https://outro-endereco npm run monitorar
  *
  * O que confere:
- *   1. cada página responde 200 e tem o rodapé da TRIRREME (é o nosso site, não uma página genérica);
+ *   1. cada página responde 200 e tem o nome de quem desenvolveu no rodapé (é o nosso site, não uma página genérica);
  *   2. o JavaScript da página inicial carrega (deploy quebrado devolve 200 com a página em branco);
  *   3. o Firestore responde (conteudo/site), quando o projeto do ambiente já está em projetos.ts.
  *
@@ -17,11 +17,13 @@
  */
 import { appendFileSync } from "node:fs";
 import { CONFIGS } from "../src/lib/firebase/projetos.ts";
+import { DESENVOLVEDOR } from "../src/lib/creditos.ts";
 
-const URL_BASE = (process.env.MONITORAR_URL || "https://trirreme-tri.github.io/brupater-site").replace(/\/+$/, "");
+const URL_BASE = (process.env.MONITORAR_URL || "https://wellingtonpereiraluiz.github.io/brupater-site").replace(/\/+$/, "");
 const AMBIENTE = process.env.MONITORAR_AMBIENTE || "prod";
 const PAGINAS = ["/", "/portfolio", "/agenda", "/encomendas", "/projeto", "/admin"];
-const MARCA = "TRIRREME";
+/* o rodapé "Site desenvolvido por ..." (src/lib/creditos.ts): muda junto se o crédito mudar */
+const MARCA = DESENVOLVEDOR.nome;
 const TEMPO_LIMITE_MS = 15000;
 const LENTO_MS = 5000;
 const TENTATIVAS = 2;

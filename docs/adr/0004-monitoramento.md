@@ -11,7 +11,7 @@ O ADR 0001 deixou o monitoramento 24h como próxima etapa. O site não tem servi
 
 ## Decisão
 
-1. **Conferência externa** (`ferramentas/monitorar.mjs`, Node puro, sem dependências): cada página pública e o painel respondem 200 com o rodapé da TRIRREME; o JavaScript da página inicial carrega; o Firestore responde `conteudo/site` (429 = cota esgotada, 403 = regras ou projeto errado).
+1. **Conferência externa** (`ferramentas/monitorar.mjs`, Node puro, sem dependências): cada página pública e o painel respondem 200 com o rodapé "Site desenvolvido por Wellington Pereira Luiz" (`src/lib/creditos.ts`); o JavaScript da página inicial carrega; o Firestore responde `conteudo/site` (429 = cota esgotada, 403 = regras ou projeto errado).
 2. **Onde roda:** GitHub Actions, a cada 15 min (`.github/workflows/monitoramento.yml`). Repositório público: os minutos são gratuitos.
 3. **Log:** cada conferência é uma linha JSON no log da execução, mais uma tabela no resumo da execução (aba Actions).
 4. **Alerta e histórico:** na primeira falha abre uma issue com a etiqueta `monitoramento`; na volta, comenta e fecha a mesma issue. Sem novas issues nem comentários enquanto continua fora (evita dezenas de e-mails). As issues fechadas são o histórico de quedas.
@@ -22,7 +22,7 @@ O ADR 0001 deixou o monitoramento 24h como próxima etapa. O site não tem servi
 
 | Opção | Por que não agora |
 |---|---|
-| UptimeRobot, Better Stack etc. | Conta nova fora da TRIRREME, plano grátis com limites que mudam; o log fica fora do repositório |
+| UptimeRobot, Better Stack etc. | Conta nova, plano grátis com limites que mudam; o log fica fora do repositório |
 | Gravar erros numa coleção do Firestore | Gravação pública aberta gasta a mesma cota do painel (20.000/dia) e pode ser abusada; muda `firestore.rules` |
 | Firebase Performance / Analytics | Dependência nova e, no Analytics, consentimento de cookies (LGPD) |
 

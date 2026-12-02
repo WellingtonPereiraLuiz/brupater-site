@@ -6,7 +6,7 @@ Para quem cuida do site no dia a dia. Decisão em `docs/adr/0004-monitoramento.m
 
 | Alvo | Passa quando | Falha comum |
 |---|---|---|
-| `/`, `/portfolio`, `/agenda`, `/encomendas`, `/projeto`, `/admin` | Responde 200 e tem "TRIRREME" no HTML (rodapé) | Hospedagem fora, deploy apagou a página, domínio apontando para outro lugar |
+| `/`, `/portfolio`, `/agenda`, `/encomendas`, `/projeto`, `/admin` | Responde 200 e tem "Wellington Pereira Luiz" no HTML (rodapé, vem de `src/lib/creditos.ts`) | Hospedagem fora, deploy apagou a página, domínio apontando para outro lugar |
 | `javascript` | O primeiro `<script>` da página inicial responde 200 | Deploy pela metade: a página abre em branco |
 | `firestore` | `conteudo/site` responde 200 (404 passa com aviso: vale o PADRAO) | 429 = cota grátis esgotada; 403 = regras ou `projectId` errado |
 

@@ -6,7 +6,7 @@
 
 ## Objetivo
 
-A TRIRREME fica sabendo, sem ninguém olhar o site, quando ele ou o banco saem do ar, e tem um registro de cada conferência e de cada queda.
+O Wellington fica sabendo, sem ninguém olhar o site, quando ele ou o banco saem do ar, e tem um registro de cada conferência e de cada queda.
 
 ## Fora do escopo
 
@@ -21,7 +21,7 @@ Cada item é sim ou não.
 **Conferência**
 1. `npm run monitorar` com o site no ar termina com código 0 e uma linha JSON por alvo.
 2. Com `MONITORAR_URL` apontando para um endereço inexistente, termina com código 1 e diz o motivo de cada alvo.
-3. Uma página que responde 200 sem o rodapé da TRIRREME conta como falha.
+3. Uma página que responde 200 sem o rodapé "Site desenvolvido por Wellington Pereira Luiz" conta como falha.
 4. Sem `projectId` em `projetos.ts`, o Firestore é pulado com aviso, sem falhar.
 5. Com o projeto preenchido, `conteudo/site` respondendo 200 passa; 404 passa com aviso (vale o PADRAO); 403 e 429 falham.
 
