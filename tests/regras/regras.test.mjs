@@ -18,7 +18,11 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-const conteudo = { perfil: { nome: "Bru" }, versao: 2, migracoes: [] };
+const conteudo = {
+  perfil: { nome: "Bru" }, versao: 2, migracoes: [],
+  cenas: {}, sobre: {}, agenda: {}, precos: {}, paginasAviso: {}, secaoProjetos: {}, aparencia: {},
+  projetos: [], galeria: [], links: [], faq: [],
+};
 
 /** @type {import("@firebase/rules-unit-testing").RulesTestEnvironment} */
 let amb;
@@ -66,7 +70,10 @@ test("3. usuário logado fora de admins não grava", async () => {
 test("4. admin grava conteudo/site e cria historico (juntos)", async () => {
   const db = bru();
   const lote = writeBatch(db);
-  lote.set(doc(db, "historico/2026-10-09T12-00-00-000Z_bru"), { ...conteudo, copiadoEm: serverTimestamp() });
+  const anterior = (await getDoc(doc(db, "conteudo/site"))).data();
+  lote.set(doc(db, "historico/2026-10-09T12-00-00-000Z_bru"), {
+    ...anterior, copiadoEm: serverTimestamp(), copiadoPor: "bru",
+  });
   lote.set(doc(db, "conteudo/site"), { ...conteudo, perfil: { nome: "Bru Pater" }, ...carimbo("bru") });
   await assertSucceeds(lote.commit());
 });
@@ -106,4 +113,17 @@ test("extra: ninguém apaga conteudo/site", async () => {
 test("extra: coleções fora do combinado são negadas (ex.: pedidos)", async () => {
   await assertFails(setDoc(doc(bru(), "pedidos/x"), { nome: "cliente" }));
   await assertFails(getDoc(doc(visitante(), "pedidos/x")));
+});
+
+
+test("campo extra não entra no documento público", async () => {
+  await assertFails(setDoc(doc(bru(), "conteudo/site"), {
+    ...conteudo, ...carimbo("bru"), anotacaoInterna: "Anotação de teste",
+  }));
+});
+
+test("estrutura incorreta é recusada antes de publicar", async () => {
+  await assertFails(setDoc(doc(bru(), "conteudo/site"), {
+    ...conteudo, ...carimbo("bru"), galeria: {},
+  }));
 });

@@ -17,14 +17,39 @@ service cloud.firestore {
         && request.resource.data.atualizadoEm == request.time;
     }
 
+    // O contrato público aceita somente a estrutura de conteúdo, nunca campos privados extras.
+    function formatoValido(d) {
+      return d.keys().hasAll([
+          'versao', 'perfil', 'cenas', 'sobre', 'agenda', 'precos', 'paginasAviso',
+          'secaoProjetos', 'projetos', 'galeria', 'links', 'faq', 'aparencia',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && d.keys().hasOnly([
+          'versao', 'perfil', 'cenas', 'sobre', 'agenda', 'precos', 'paginasAviso',
+          'secaoProjetos', 'projetos', 'galeria', 'links', 'faq', 'aparencia', 'migracoes',
+          'atualizadoEm', 'atualizadoPor'
+        ])
+        && d.versao is int && d.versao > 0
+        && d.perfil is map && d.cenas is map && d.sobre is map && d.agenda is map
+        && d.precos is map && d.paginasAviso is map && d.secaoProjetos is map && d.aparencia is map
+        && d.projetos is list && d.galeria is list && d.links is list && d.faq is list
+        && d.get('migracoes', []) is list;
+    }
+
     match /conteudo/site {
       allow read: if true;
-      allow create, update: if ehAdmin() && carimboValido();
+      allow create, update: if ehAdmin() && carimboValido() && formatoValido(request.resource.data);
       allow delete: if false;
     }
 
     match /historico/{id} {
-      allow read, create: if ehAdmin();
+      allow read: if ehAdmin();
+      allow create: if ehAdmin()
+        && exists(/databases/$(database)/documents/conteudo/site)
+        && request.resource.data.copiadoPor == request.auth.uid
+        && request.resource.data.copiadoEm == request.time
+        && request.resource.data.diff(get(/databases/$(database)/documents/conteudo/site).data)
+          .affectedKeys().hasOnly(['copiadoPor', 'copiadoEm']);
       allow update, delete: if false;
     }
 

@@ -5,14 +5,59 @@
  * salvar. A estrutura fixa está aqui; o conteúdo das abas é montado pelo
  * motor (./motor.ts).
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { iniciarPainel } from "./motor";
 import { img, rota } from "@/lib/util";
 import { CreditoDev } from "@/components/site/CreditoDev";
 import { MODO_LOCAL } from "@/lib/firebase/projetos";
+import { LOJA_CHAVE } from "@/lib/loja";
+import { CHAVE_CACHE } from "@/lib/firebase/constantes";
+
+function baixarEdicaoLocal(): boolean {
+  try {
+    const cache = JSON.parse(localStorage.getItem(CHAVE_CACHE) ?? "null");
+    const site = cache?.atualizadoPor === "local"
+      ? cache.site
+      : JSON.parse(localStorage.getItem(LOJA_CHAVE) ?? "null");
+    if (!site || typeof site !== "object" || !site.perfil || !site.precos) return false;
+    const arquivo = new Blob([JSON.stringify(site, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "site-brupater-copia-local.json";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function Painel() {
-  useEffect(() => iniciarPainel(), []);
+  const [avisoCopia, setAvisoCopia] = useState("");
+  useEffect(() => {
+    if (!MODO_LOCAL) return iniciarPainel();
+  }, []);
+
+  if (MODO_LOCAL) {
+    return (
+      <div className="admin-raiz em-login">
+        <main className="login">
+          <div className="login-caixa">
+            <h1 className="t-cinema">Painel indisponível</h1>
+            <p>Este ambiente ainda não tem o banco e a autenticação configurados.</p>
+            <button className="btn" type="button" onClick={() => setAvisoCopia(baixarEdicaoLocal()
+              ? "Cópia local baixada."
+              : "Nenhuma edição local encontrada. Abra o site no navegador em que fez as edições.")}>
+              Baixar edições deste navegador
+            </button>
+            <p role="status">{avisoCopia}</p>
+            <a className="login-voltar" href={rota("/")}>Voltar para o site</a>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-raiz em-login">

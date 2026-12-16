@@ -113,7 +113,8 @@ export function mesclar<T>(base: T, salvo: unknown): T {
       saida[k] = mesclar(b[k], s[k]);
     });
     Object.keys(s).forEach((k) => {
-      if (!(k in saida)) saida[k] = s[k];
+      if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+      if (!Object.hasOwn(saida, k)) saida[k] = s[k];
     });
     return saida as T;
   }
@@ -218,7 +219,8 @@ function lerSalvo(): unknown {
 export function lojaCarregar(): Site {
   const salvo = typeof window === "undefined" ? null : lerSalvo();
   const site = mesclar(copiaProfunda(PADRAO), salvo || {});
-  const feitas: string[] = ((salvo as Site | null)?.migracoes || []).slice();
+  const ids = (salvo as Site | null)?.migracoes;
+  const feitas = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
   MIGRACOES.forEach((m) => {
     if (feitas.indexOf(m.id) >= 0) return;
     if (salvo) {

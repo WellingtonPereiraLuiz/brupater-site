@@ -13,7 +13,6 @@ import { TAMANHOS_IMAGEM } from "@/lib/conteudo/padrao";
 import { brl, img, rota } from "@/lib/util";
 import { CreditoDev } from "@/components/site/CreditoDev";
 import { MODO_LOCAL } from "@/lib/firebase/projetos";
-import { SENHA, USUARIO } from "@/lib/acessoPainel";
 
 const NOMES_CORES: Record<string, [string, string]> = {
   rosa: ["Rosa choque", "botões, etiquetas e destaques"],
@@ -88,11 +87,7 @@ export function Apresentacao() {
               <LinkCompleto base={base} caminho="/admin" />
               <div className="acesso">
                 {MODO_LOCAL ? (
-                  <>
-                    <p><b>Acesso do painel</b> (o Wellington cria um definitivo pra você depois)</p>
-                    <code>Usuário: <span id="usuario">{USUARIO}</span></code>
-                    <code>Senha: <span id="senha">{SENHA}</span></code>
-                  </>
+                  <p>O painel ficará disponível quando o banco e o login estiverem configurados.</p>
                 ) : (
                   <>
                     <p><b>Acesso do painel</b></p>
@@ -222,13 +217,13 @@ export function Apresentacao() {
 
           <h3 className="fluxo-t">O painel</h3>
           <ol className="fluxo">
-            <li><b>Entra</b><span>{MODO_LOCAL ? "Com o usuário e a senha lá de cima." : "Com o seu e-mail e a sua senha."}</span></li>
+            <li><b>Entra</b><span>{MODO_LOCAL ? "Assim que o acesso estiver configurado." : "Com o seu e-mail e a sua senha."}</span></li>
             <li><b>Muda</b><span>Agenda, preços, artes, textos, cores, fontes.</span></li>
             <li><b>Confere</b><span>O botão &quot;Prévia&quot; mostra o site com as mudanças antes de salvar, no modo claro ou escuro, no celular ou no computador.</span></li>
             <li><b>Salva</b><span>Uma barra aparece embaixo. Clicou em &quot;Salvar alterações&quot;, o site muda na hora.</span></li>
           </ol>
           {MODO_LOCAL ? (
-            <p className="bloco-sub"><b>Por enquanto</b>, o que você salva no painel fica guardado no navegador em que você editou (é pra testar e decidir como quer). Quando o site ganhar o banco de dados, que é a próxima etapa, as mudanças passam a valer pra todo mundo que visitar.</p>
+            <p className="bloco-sub"><b>Por enquanto</b>, o painel está desativado neste ambiente.</p>
           ) : (
             <p className="bloco-sub">O que você salva no painel vale na hora pra todo mundo que visitar o site. A versão anterior fica guardada, então nada se perde.</p>
           )}

@@ -19,7 +19,7 @@ import { useEffect, useRef } from "react";
 import type { Obra, Site } from "@/lib/conteudo/tipos";
 import { useMontado, useSite } from "@/lib/useSite";
 import { estadoAgenda, TITULOS_ESTADO } from "@/lib/agenda";
-import { esc, img } from "@/lib/util";
+import { img } from "@/lib/util";
 import { useCinema, type ItemLightbox } from "@/components/site/Cinema";
 import { Etiqueta } from "@/components/site/Etiqueta";
 import { LinkSite } from "@/components/site/LinkSite";
@@ -163,20 +163,78 @@ function ligarCarrossel(raizVit: HTMLElement, lista: Obra[], modo: "fundo" | "in
   palco.classList.toggle("vit-fade", modoFade());
   palco.classList.toggle("modo-inteira", modo === "inteira");
   palco.classList.toggle("modo-fundo", modo === "fundo");
-  palco.innerHTML = lista.map((o, i) =>
-    '<figure class="vit-slide" data-i="' + i + '" aria-roledescription="slide" aria-label="' + (i + 1) + " de " + lista.length + '">' +
-    '<div class="vit-fundo" style="background-image:url(\'' + esc(mini(o)) + '\')"></div>' +
-    /* versão de celular (vertical) opcional: entra sozinha em telas estreitas */
-    (celular(o) ? '<picture><source media="(max-width: 899px)" data-srcset="' + esc(celular(o)) + '">' : "") +
-    '<img data-src="' + esc(grande(o)) + '" alt="' + esc(o.titulo || "Arte da Brunna") + '" style="--foco:' + esc(o.foco || "50% 35%") + '"' +
-    (o.w && o.h ? ' width="' + o.w + '" height="' + o.h + '"' : "") + ' decoding="async">' + (celular(o) ? "</picture>" : "") + "</figure>",
-  ).join("");
-  $("#vit-miniaturas")!.innerHTML = lista.map((o, i) =>
-    '<button type="button" class="vit-mini" role="tab" data-i="' + i + '" aria-label="Arte ' + (i + 1) + '" aria-selected="false" tabindex="-1">' +
-    '<img src="' + esc(mini(o)) + '" alt="" loading="lazy"><i class="vit-prog" aria-hidden="true"></i></button>',
-  ).join("") + (lista.length > 1
-    ? '<button type="button" class="vit-pausa" id="vit-pausa" aria-pressed="false" aria-label="Pausar o carrossel"><span aria-hidden="true"></span></button>'
-    : "");
+  const miniaturas = $("#vit-miniaturas")!;
+  const slides = document.createDocumentFragment();
+  const botoes = document.createDocumentFragment();
+  for (const [i, o] of lista.entries()) {
+    const figura = document.createElement("figure");
+    figura.className = "vit-slide";
+    figura.dataset.i = String(i);
+    figura.setAttribute("aria-roledescription", "slide");
+    figura.setAttribute("aria-label", (i + 1) + " de " + lista.length);
+
+    const fundo = document.createElement("div");
+    fundo.className = "vit-fundo";
+    const miniaturaUrl = mini(o);
+    if (miniaturaUrl) fundo.style.backgroundImage = "url(" + JSON.stringify(miniaturaUrl) + ")";
+    figura.append(fundo);
+
+    const imagem = document.createElement("img");
+    imagem.dataset.src = grande(o);
+    imagem.alt = o.titulo || "Arte da Brunna";
+    imagem.decoding = "async";
+    const foco = o.foco || "50% 35%";
+    if (/^\d{1,3}(?:\.\d+)?%\s+\d{1,3}(?:\.\d+)?%$/.test(foco)) imagem.style.setProperty("--foco", foco);
+    if (Number.isSafeInteger(o.w) && Number.isSafeInteger(o.h) && Number(o.w) > 0 && Number(o.h) > 0) {
+      imagem.width = Number(o.w);
+      imagem.height = Number(o.h);
+    }
+    const celularUrl = celular(o);
+    // O descritor srcset não aceita aspas: evita separar o URL em múltiplos candidatos.
+    if (celularUrl && !/[\s,]/.test(celularUrl)) {
+      const quadro = document.createElement("picture");
+      const fonte = document.createElement("source");
+      fonte.media = "(max-width: 899px)";
+      fonte.dataset.srcset = celularUrl;
+      quadro.append(fonte, imagem);
+      figura.append(quadro);
+    } else {
+      figura.append(imagem);
+    }
+    slides.append(figura);
+
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "vit-mini";
+    botao.setAttribute("role", "tab");
+    botao.dataset.i = String(i);
+    botao.setAttribute("aria-label", "Arte " + (i + 1));
+    botao.setAttribute("aria-selected", "false");
+    botao.tabIndex = -1;
+    const thumb = document.createElement("img");
+    if (miniaturaUrl) thumb.src = miniaturaUrl;
+    thumb.alt = "";
+    thumb.loading = "lazy";
+    const progresso = document.createElement("i");
+    progresso.className = "vit-prog";
+    progresso.setAttribute("aria-hidden", "true");
+    botao.append(thumb, progresso);
+    botoes.append(botao);
+  }
+  if (lista.length > 1) {
+    const pausa = document.createElement("button");
+    pausa.type = "button";
+    pausa.className = "vit-pausa";
+    pausa.id = "vit-pausa";
+    pausa.setAttribute("aria-pressed", "false");
+    pausa.setAttribute("aria-label", "Pausar o carrossel");
+    const icone = document.createElement("span");
+    icone.setAttribute("aria-hidden", "true");
+    pausa.append(icone);
+    botoes.append(pausa);
+  }
+  palco.replaceChildren(slides);
+  miniaturas.replaceChildren(botoes);
 
   /* eventos */
   const aoVisibilidade = () => { if (document.hidden) congelar(); agendar(); };
@@ -234,8 +292,8 @@ function ligarCarrossel(raizVit: HTMLElement, lista: Obra[], modo: "fundo" | "in
     minis.removeEventListener("keydown", aoTecla);
     palco.removeEventListener("touchstart", aoTocar);
     palco.removeEventListener("touchend", aoSoltar);
-    palco.innerHTML = "";
-    minis.innerHTML = "";
+    palco.replaceChildren();
+    minis.replaceChildren();
   };
 }
 

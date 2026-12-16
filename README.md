@@ -64,7 +64,6 @@ src/
     conteudo/padrao.ts    PADRAO: todo o conteúdo editável (textos, preços, agenda, galeria, cores)
     loja.ts               ONDE o conteúdo fica salvo (Firestore, ou o navegador no modo local) + migrações
     firebase/             conexão com o Firebase (projetos.ts = chaves de cada ambiente, auth.ts = login)
-    acessoPainel.ts       usuário e senha do painel no modo local
     creditos.ts           nome e link de quem desenvolveu o site
     useSite.ts            entrega o conteúdo aos componentes (e redesenha quando o painel salva)
     tema.ts               cores, fontes e tema claro/escuro
@@ -111,21 +110,20 @@ Testar a prévia no computador:
 NEXT_PUBLIC_BASE_PATH=/brupater-site npm run build:estatico   # no Windows (PowerShell): $env:NEXT_PUBLIC_BASE_PATH="/brupater-site"; npm run build:estatico
 ```
 
-## Painel: modo local e modo Firebase
+## Painel e Firebase
 
-O código do banco (Firestore + login do Firebase) já está pronto, mas os projetos Firebase ainda **não foram criados**:
-as chaves em `src/lib/firebase/projetos.ts` estão vazias. Enquanto for assim, o site roda no **modo local**, sozinho:
+Sem configuração, as páginas públicas usam o conteúdo padrão e o painel fica desativado.
+Com Firestore + Firebase Authentication configurados, contas de administradores autorizadas
+podem salvar mudanças que aparecem para todos os visitantes.
 
-| | Modo local (hoje) | Modo Firebase |
-| --- | --- | --- |
-| Quando | `firebaseConfig` vazio em `projetos.ts` | `firebaseConfig` preenchido |
-| Login do painel | usuário `brunna` e senha `brupater` (`src/lib/acessoPainel.ts`) | e-mail e senha (Firebase Authentication) |
-| Onde salva | só no navegador de quem editou (localStorage) | Firestore, vale para todos os visitantes |
+Para ligar o banco, siga o manual em docs/firestore/MANUAL.md. Configure primeiro staging,
+rode testes no emulador e valide com duas sessões de navegador antes de publicar em produção.
 
-Para ligar o banco, siga `docs/firestore/MANUAL.md` (criar os projetos, colar o `firebaseConfig` e cadastrar as contas). Não precisa mudar mais nada no código.
+Antes de ativar o Firebase, quem editou no modo de demonstração deve abrir /admin no mesmo
+endereço, navegador e perfil em que editou e usar “Baixar edições deste navegador”. A cópia
+é local (a exportação não envia nem altera dados). No painel de staging, entre com conta
+autorizada, importe o JSON via “Cópia de segurança”, confira a prévia e salve. Se houver
+imagens em base64, transfira-as primeiro para a hospedagem aprovada e substitua por URLs.
+O Firestore valida as chaves principais, não garante os campos internos de todos os itens.
 
-## Limitações conhecidas (fase atual)
-
-- No modo local, o que a Bru salva no painel fica **no navegador dela**. Vale para todos quando o banco (Firebase) for ligado.
-- No modo local, o usuário e a senha do painel ficam no código (não protegem nada de quem visita, porque o que se salva fica só no navegador de quem editou).
 - O painel (`motor.ts`) monta os formulários em texto, como no site antigo. Virar componentes React é melhoria futura (ver `docs/adr/0001-stack-nextjs.md`).

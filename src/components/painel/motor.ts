@@ -246,7 +246,7 @@ export function iniciarPainel(): () => void {
     const ag = estadoAgenda(a);
     const etapas = a.etapas.map((e: string, i: number) => ({ v: i, t: e }));
     const tipos = Object.keys(TIPOS_ADMIN).map((k) => ({ v: k, t: TIPOS_ADMIN[k] }));
-    let agora = ag.estado === "aberta" && ag.atual ? "<b>" + esc(ag.atual.sessao.nome) + "</b> está aberta com " + ag.atual.livres + " de " + ag.atual.vagas + " vagas livres."
+    let agora = ag.estado === "aberta" && ag.atual ? "<b>" + esc(ag.atual.sessao.nome) + "</b> está aberta com " + esc(ag.atual.livres) + " de " + esc(ag.atual.vagas) + " vagas livres."
       : ag.estado === "esgotado" && ag.atual ? "<b>" + esc(ag.atual.sessao.nome) + "</b> está esgotada."
       : a.pausa ? "A pausa está ligada: o site mostra as encomendas fechadas."
       : "Nenhuma agenda aberta agora.";

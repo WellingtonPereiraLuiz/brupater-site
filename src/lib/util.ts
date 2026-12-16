@@ -14,10 +14,20 @@ export function esc(txt: unknown): string {
 
 /** só deixa passar links seguros: http(s), âncora, caminho relativo e imagem em data: */
 export function urlSegura(url: unknown, permitirDataImg = false): string {
-  const u = String(url || "").trim();
-  if (!u) return "";
-  if (/^https?:\/\//i.test(u) || u.charAt(0) === "#" || /^[\w.\-/]+(\.\w+)?([?#].*)?$/.test(u)) return u;
-  if (permitirDataImg && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
+  if (typeof url !== "string") return "";
+  const u = url.trim();
+  if (!u || /[\u0000-\u001f\u007f\\]/.test(u)) return "";
+  if (/^https?:\/\/[^/]/i.test(u)) {
+    try {
+      const destino = new URL(u);
+      if (!destino.hostname || destino.username || destino.password) return "";
+      return destino.href;
+    } catch {
+      return "";
+    }
+  }
+  if (u.startsWith("#") || (!u.startsWith("//") && /^[\w.\-/]+([?#].*)?$/.test(u))) return u;
+  if (permitirDataImg && /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(u)) return u;
   return "";
 }
 
