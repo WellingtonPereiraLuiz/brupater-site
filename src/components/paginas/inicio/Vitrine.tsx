@@ -19,7 +19,7 @@ import { useEffect, useRef } from "react";
 import type { Obra, Site } from "@/lib/conteudo/tipos";
 import { useMontado, useSite } from "@/lib/useSite";
 import { estadoAgenda, TITULOS_ESTADO } from "@/lib/agenda";
-import { esc, img } from "@/lib/util";
+import { esc, img, focoSeguro } from "@/lib/util";
 import { useCinema, type ItemLightbox } from "@/components/site/Cinema";
 import { Etiqueta } from "@/components/site/Etiqueta";
 import { LinkSite } from "@/components/site/LinkSite";
@@ -168,7 +168,7 @@ function ligarCarrossel(raizVit: HTMLElement, lista: Obra[], modo: "fundo" | "in
     '<div class="vit-fundo" style="background-image:url(\'' + esc(mini(o)) + '\')"></div>' +
     /* versão de celular (vertical) opcional: entra sozinha em telas estreitas */
     (celular(o) ? '<picture><source media="(max-width: 899px)" data-srcset="' + esc(celular(o)) + '">' : "") +
-    '<img data-src="' + esc(grande(o)) + '" alt="' + esc(o.titulo || "Arte da Brunna") + '" style="--foco:' + esc(o.foco || "50% 35%") + '"' +
+    '<img data-src="' + esc(grande(o)) + '" alt="' + esc(o.titulo || "Arte da Brunna") + '" style="--foco:' + esc(focoSeguro(o.foco, "50% 35%")) + '"' +
     (o.w && o.h ? ' width="' + o.w + '" height="' + o.h + '"' : "") + ' decoding="async">' + (celular(o) ? "</picture>" : "") + "</figure>",
   ).join("");
   $("#vit-miniaturas")!.innerHTML = lista.map((o, i) =>

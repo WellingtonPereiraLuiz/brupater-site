@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import type { Faixa, ItemFicha, Site } from "@/lib/conteudo/tipos";
 import { useMontado, useSite } from "@/lib/useSite";
 import { dataExtenso, estadoAgenda, TITULOS_ESTADO } from "@/lib/agenda";
-import { brl, estilo, img, rotaInterna, urlSegura } from "@/lib/util";
+import { brl, estilo, img, rotaInterna, urlSegura, focoSeguro } from "@/lib/util";
 import { Icone } from "@/components/site/Icone";
 import { Etiqueta } from "@/components/site/Etiqueta";
 import { LinkSite } from "@/components/site/LinkSite";
@@ -114,7 +114,7 @@ export function Ficha() {
 export function Interludio({ id, cena }: { id: string; cena: Faixa }) {
   return (
     <section className="interludio" id={id} aria-label={cena.frase || "Interlúdio"}>
-      <div className="interludio-img" style={estilo({ backgroundImage: "url('" + img(cena.img) + "')", "--foco": cena.foco || "50% 40%" })}></div>
+      <div className="interludio-img" style={estilo({ backgroundImage: "url('" + img(cena.img) + "')", "--foco": focoSeguro(cena.foco) })}></div>
       <div className="barra-cine topo" aria-hidden="true"></div>
       <div className="barra-cine base" aria-hidden="true"></div>
       <blockquote className="interludio-frase wrap surge">
@@ -155,7 +155,7 @@ export function Chamadas() {
             const c = k.c || { img: "", foco: "", titulo: "", sub: "" };
             return (
               <LinkSite key={k.href} className="chamada surge" href={k.href}>
-                <span className="chamada-img" style={estilo({ backgroundImage: "url('" + img(c.img) + "')", "--foco": c.foco || "50% 40%" })}></span>
+                <span className="chamada-img" style={estilo({ backgroundImage: "url('" + img(c.img) + "')", "--foco": focoSeguro(c.foco) })}></span>
                 <span className="chamada-txt">
                   {k.etiqueta}
                   <span className="chamada-t t-cinema">{c.titulo}</span>

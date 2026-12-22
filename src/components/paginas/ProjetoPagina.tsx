@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSite } from "@/lib/useSite";
 import { daGaleria, linkProjeto, projetosVisiveis, qtdImagens } from "@/lib/projetos";
-import { estilo, img } from "@/lib/util";
+import { estilo, img, focoSeguro } from "@/lib/util";
 import { LinkSite } from "@/components/site/LinkSite";
 import { useCinema } from "@/components/site/Cinema";
 
@@ -56,7 +56,7 @@ export function ProjetoPagina() {
   return (
     <main id="pj" data-pagina="projeto">
       <section className="pj-capa" data-topo>
-        <div className="pj-capa-img" style={estilo({ backgroundImage: "url('" + img(p.capa) + "')", "--foco": p.foco || "50% 40%" })}></div>
+        <div className="pj-capa-img" style={estilo({ backgroundImage: "url('" + img(p.capa) + "')", "--foco": focoSeguro(p.foco) })}></div>
       </section>
       <header className="pj-cab">
         <p className="rotulo pj-cat">{p.categoria}</p>
@@ -80,7 +80,7 @@ export function ProjetoPagina() {
       <nav className="pj-fim" aria-label="Outros projetos">
         {prox && prox !== p ? (
           <LinkSite className="proj" href={linkProjeto(prox)}>
-            <img src={img(daGaleria(site, prox.capa).mini) || img(prox.capa)} alt="" loading="lazy" style={estilo({ "--foco": prox.foco || "50% 40%" })} />
+            <img src={img(daGaleria(site, prox.capa).mini) || img(prox.capa)} alt="" loading="lazy" style={estilo({ "--foco": focoSeguro(prox.foco) })} />
             <span className="proj-txt"><span className="proj-cat">próximo projeto &#8594;</span><span className="proj-nome">{prox.titulo}</span></span>
           </LinkSite>
         ) : null}
