@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useSite } from "@/lib/useSite";
 import { daGaleria, linkProjeto, projetosVisiveis, qtdImagens } from "@/lib/projetos";
-import { estilo, img } from "@/lib/util";
+import { estilo, img, focoSeguro } from "@/lib/util";
 import { LinkSite } from "@/components/site/LinkSite";
 
 export function ProjetosGrade() {
@@ -39,7 +39,7 @@ export function ProjetosGrade() {
             const capa = img(g.mini) || img(p.capa);
             return (
               <LinkSite key={p.id} className="proj surge" href={linkProjeto(p)} data-cat={p.categoria} hidden={filtro !== "Todos" && p.categoria !== filtro}>
-                <img src={capa} alt="" loading="lazy" decoding="async" style={estilo({ "--foco": p.foco || "50% 40%" })} />
+                <img src={capa} alt="" loading="lazy" decoding="async" style={estilo({ "--foco": focoSeguro(p.foco) })} />
                 <span className="proj-txt">
                   <span className="proj-cat">{p.categoria}</span>
                   <span className="proj-nome">{p.titulo}</span>
