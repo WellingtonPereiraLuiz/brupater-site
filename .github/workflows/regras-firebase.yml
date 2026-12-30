@@ -1,0 +1,66 @@
+# Publica as regras do Firestore e do Storage no projeto Firebase brupater-site.
+#
+# Roda sozinho quando as regras mudam na main, ou pelo botão "Run workflow".
+# Antes de publicar, testa as regras no emulador: regra com erro não vai pro ar.
+#
+# Acesso sem chave nenhuma guardada (Workload Identity Federation):
+# o GitHub prova ao Google que é este repositório, na branch main, e o Google
+# deixa agir como a conta de serviço publicar-regras, que só pode mexer em regras.
+#   Pool:      projects/92658670453/locations/global/workloadIdentityPools/github
+#   Provedor:  .../providers/brupater-site (só WellingtonPereiraLuiz/brupater-site, refs/heads/main)
+#   Conta:     publicar-regras@brupater-site.iam.gserviceaccount.com
+#   Papéis:    Firebase Rules Admin, Firebase Viewer, Service Usage Consumer
+# Ver docs/firestore/seguranca.md.
+name: Publicar regras do Firebase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - storage.rules
+      - firebase.json
+      - tests/regras/**
+      - .github/workflows/regras-firebase.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # para o GitHub poder provar ao Google quem ele é
+
+concurrency:
+  group: regras-firebase
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4 # os emuladores do Firebase rodam em Java
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+
+      - name: Testar as regras no emulador
+        run: npm run test:regras
+
+      - name: Entrar no Google como a conta publicar-regras
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/92658670453/locations/global/workloadIdentityPools/github/providers/brupater-site
+          service_account: publicar-regras@brupater-site.iam.gserviceaccount.com
+
+      - name: Publicar regras do Firestore e do Storage
+        run: npx firebase deploy --only firestore:rules,storage --project brupater-site --non-interactive
+
+      - name: Resumo
+        run: |
+          echo "### Regras publicadas no Firebase" >> "$GITHUB_STEP_SUMMARY"
+          echo "Firestore e Storage, commit \`${GITHUB_SHA::7}\`." >> "$GITHUB_STEP_SUMMARY"
