@@ -1,0 +1,49 @@
+# Site da Bru na Hostinger (servidor compatível com Apache).
+# Este arquivo vai junto no build (public/ → out/) e é enviado pelo workflow
+# .github/workflows/hostinger.yml.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+# o Next.js cria pastas com o mesmo nome das páginas (ex.: portfolio/ e portfolio.html):
+# sem isto, /portfolio ganharia um redirecionamento extra para /portfolio/
+DirectorySlash Off
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Sempre HTTPS e sem "www" (um endereço só, bom para o Google)
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # 2. Endereços antigos com .html viram endereços limpos (/portfolio.html → /portfolio)
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # 3. Endereço limpo abre o arquivo .html gerado pelo Next.js (/portfolio → portfolio.html)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # proteções básicas do navegador
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # páginas: o navegador sempre confere se há versão nova (o conteúdo vem do Firebase)
+  <FilesMatch "\.(html|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # imagens e fontes do próprio site: 30 dias
+  <FilesMatch "\.(webp|png|jpe?g|svg|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

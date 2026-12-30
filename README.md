@@ -4,9 +4,9 @@ Portfólio, agenda e calculadora de encomendas da artista Brunna Paternostro
 (Illustrator & Graphic Design), com painel de edição.
 Feito em **Next.js 16 + TypeScript**. Desenvolvido por [Wellington Pereira Luiz](https://wellingtonpereiraluiz.github.io/portfolio/).
 
-- **Site no ar (prévia):** https://wellingtonpereiraluiz.github.io/brupater-site/
-- **Painel:** https://wellingtonpereiraluiz.github.io/brupater-site/admin
-- **Apresentação para a Bru:** https://wellingtonpereiraluiz.github.io/brupater-site/apresentacao
+- **Site oficial:** https://brupater.com (Hostinger, plano Premium) · painel em https://brupater.com/admin
+- **Prévia (até o domínio estar no ar):** https://wellingtonpereiraluiz.github.io/brupater-site/
+- **Apresentação para a Bru:** https://brupater.com/apresentacao
 - **Repositório:** https://github.com/WellingtonPereiraLuiz/brupater-site
 
 > A versão antiga (HTML puro, GitHub Pages) está no histórico do Git, no commit `b90c44a`.
@@ -90,16 +90,25 @@ docs/firestore/           guia e manual do banco de dados (Firebase)
 
 ## Publicar
 
-### Firebase Hosting (grátis, plano Spark) — modo estático
+### Hostinger (site oficial) — automático
 
-```bash
-npm run build:estatico
-firebase deploy --only hosting      # usa o firebase.json (pasta out/)
-```
+Cada push na `main` monta o site estático sem subpasta e envia por FTPS para a Hostinger
+(workflow `.github/workflows/hostinger.yml`). Depois do envio ele confere se o servidor ficou
+igual ao site montado; se não ficar, envia de novo (até 3 vezes) e falha com aviso.
 
-### Firebase App Hosting (com servidor) — exige plano Blaze
+Configuração em **Settings → Secrets and variables → Actions**:
 
-Conectar o repositório pelo console do Firebase (App Hosting). Cada push na branch escolhida publica sozinho.
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| Secret | `FTP_SERVIDOR` | servidor FTP da Hostinger (Sites → Gerenciar → Contas FTP) |
+| Secret | `FTP_USUARIO` | usuário da conta FTP só do GitHub |
+| Secret | `FTP_SENHA` | senha dessa conta |
+| Variable | `SITE_URL` | `https://brupater.com` |
+| Variable | `MONITORAR_URL` | `https://brupater.com` (usado pelo monitoramento) |
+| Variable | `FTP_PASTA` | opcional: pasta no servidor (padrão `./`, a raiz da conta FTP) |
+
+`public/.htaccess` cuida de: HTTPS e endereço sem `www`, endereços limpos (`/portfolio` abre `portfolio.html`),
+redirecionar os `.html` antigos, página 404, cache e cabeçalhos de proteção. Testado num Apache local.
 
 ### GitHub Pages (prévia) — automático
 

@@ -1,4 +1,4 @@
-# Monitoramento 24h: a cada 15 min confere se o site e o Firestore estão no ar
+# Monitoramento 24h: a cada hora confere se o site e o Firestore estão no ar
 # (ferramentas/monitorar.mjs). Ver docs/monitoramento/guia.md.
 #
 # Log de cada execução: aba Actions → "Monitoramento" (tabela no resumo).
@@ -6,12 +6,16 @@
 # comenta e fecha a mesma issue. As issues fechadas são o histórico de quedas.
 #
 # Endereço conferido: variável do repositório MONITORAR_URL
-# (Settings → Secrets and variables → Actions → Variables). Sem ela, a prévia no GitHub Pages.
+# (Settings → Secrets and variables → Actions → Variables), ex.: https://brupater.com
+# Sem ela, a prévia no GitHub Pages.
+#
+# De hora em hora (minuto 17) para caber nos minutos grátis do GitHub Actions
+# quando o repositório ficar privado (~720 min/mês).
 name: Monitoramento
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
