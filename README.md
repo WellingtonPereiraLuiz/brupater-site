@@ -29,7 +29,8 @@ npm run dev        # http://localhost:3000
 | `npm run lint` / `npm run typecheck` | Verificações de código |
 | `npm run verificar` | Lint + tipos + build (rodar antes de cada push) |
 | `npm run test:formato` | Confere se o conteúdo padrão pode ir para o Firestore |
-| `npm run emuladores` / `npm run test:regras` | Firebase local (exige Java) e testes das regras de segurança |
+| `npm run emuladores` / `npm run test:regras` | Firebase local (exige Java) e testes das regras de segurança do banco e das imagens |
+| `npx firebase deploy --only firestore:rules,storage` | Publica as regras de segurança no projeto `brupater-site` |
 | `npm run monitorar` | Confere se o site e o banco estão no ar (o mesmo que roda a cada 15 min no GitHub; ver `docs/monitoramento/guia.md`) |
 
 ## Páginas (endereços)
@@ -112,21 +113,20 @@ Testar a prévia no computador:
 NEXT_PUBLIC_BASE_PATH=/brupater-site npm run build:estatico   # no Windows (PowerShell): $env:NEXT_PUBLIC_BASE_PATH="/brupater-site"; npm run build:estatico
 ```
 
-## Painel: modo local e modo Firebase
+## Painel e Firebase
 
-O código do banco (Firestore + login do Firebase) já está pronto, mas os projetos Firebase ainda **não foram criados**:
-as chaves em `src/lib/firebase/projetos.ts` estão vazias. Enquanto for assim, o site roda no **modo local**, sozinho:
+O site usa o projeto Firebase **`brupater-site`** (dono: Wellington): Firestore para os textos, Storage para as imagens e Authentication para o login do painel. A configuração fica em `src/lib/firebase/projetos.ts`.
 
-| | Modo local (hoje) | Modo Firebase |
+| | Modo Firebase (produção) | Modo local |
 | --- | --- | --- |
-| Quando | `firebaseConfig` vazio em `projetos.ts` | `firebaseConfig` preenchido |
-| Login do painel | usuário `brunna` e senha `brupater` (`src/lib/acessoPainel.ts`) | e-mail e senha (Firebase Authentication) |
-| Onde salva | só no navegador de quem editou (localStorage) | Firestore, vale para todos os visitantes |
+| Quando | build de produção (`firebaseConfig` preenchido) | `firebaseConfig` vazio |
+| Login do painel | e-mail e senha (Firebase Authentication); só contas em `admins/{uid}` editam | usuário e senha de `src/lib/acessoPainel.ts` |
+| Onde salva | Firestore (textos) e Storage (imagens), vale para todos | só no navegador de quem editou |
 
-Para ligar o banco, siga `docs/firestore/MANUAL.md` (criar os projetos, colar o `firebaseConfig` e cadastrar as contas). Não precisa mudar mais nada no código.
+Para testar sem tocar a nuvem: `npm run emuladores` e `NEXT_PUBLIC_FIREBASE_AMBIENTE=emulador npm run dev`.
+Segurança, camadas de proteção e checklist do console: `docs/firestore/seguranca.md`.
 
-## Limitações conhecidas (fase atual)
+## Limitações conhecidas
 
-- No modo local, o que a Bru salva no painel fica **no navegador dela**. Vale para todos quando o banco (Firebase) for ligado.
-- No modo local, o usuário e a senha do painel ficam no código (não protegem nada de quem visita, porque o que se salva fica só no navegador de quem editou).
+- Imagem removida no painel continua guardada no Storage (fica "órfã"). A limpeza entra no backup mensal.
 - O painel (`motor.ts`) monta os formulários em texto, como no site antigo. Virar componentes React é melhoria futura (ver `docs/adr/0001-stack-nextjs.md`).
