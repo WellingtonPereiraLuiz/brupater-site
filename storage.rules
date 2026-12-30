@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Site Bru Pater: regras do Storage (imagens enviadas pelo painel).
+// Todos veem as imagens; só quem está em admins/{uid} (no Firestore) envia ou apaga.
+// Só imagem (webp, jpeg ou png), até 3 MB, na pasta imagens/<ano>/<nome>.
+// Tudo o que não está listado aqui é negado (falhar fechado).
+// Ver docs/firestore/seguranca.md.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function ehAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function imagemValida() {
+      return request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/(webp|jpeg|png)');
+    }
+
+    match /imagens/{ano}/{arquivo} {
+      allow read: if true;
+      // nome gerado pelo painel: letras minúsculas, números e hífen + extensão de imagem
+      // resource == null: só arquivo novo (o Storage trata sobrescrever como gravação)
+      allow create: if resource == null && ehAdmin() && imagemValida()
+        && ano.matches('^[0-9]{4}$')
+        && arquivo.matches('^[a-z0-9-]{8,80}[.](webp|jpg|png)$');
+      // arquivo enviado não é sobrescrito: imagem nova = nome novo
+      allow update: if false;
+      allow delete: if ehAdmin();
+    }
+
+    match /{tudo=**} {
+      allow read, write: if false;
+    }
+  }
+}
