@@ -76,6 +76,16 @@ jobs:
         if: steps.config.outputs.pronto == 'sim'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
+      - name: Mostrar o nome no certificado do FTP
+        if: steps.config.outputs.pronto == 'sim'
+        continue-on-error: true
+        # Só leitura e sem senha: mostra para quais nomes o certificado do servidor
+        # vale. FTP_SERVIDOR precisa ser um desses nomes, não o IP.
+        run: |
+          echo | timeout 20 openssl s_client -connect "$FTP_SERVIDOR:21" -starttls ftp 2>/dev/null \
+            | openssl x509 -noout -subject -ext subjectAltName \
+            || echo "::warning::Não consegui ler o certificado do servidor FTP."
+
       - name: Enviar por FTPS e conferir
         if: steps.config.outputs.pronto == 'sim'
         # --delete apaga do servidor o que não existe mais no site (versões antigas),
@@ -90,11 +100,14 @@ jobs:
           for tentativa in 1 2 3; do
             echo "Envio, tentativa $tentativa"
             lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --delete --parallel=4 --verbose=1 $EXCLUIR out/ $FTP_PASTA; quit"
-            lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --dry-run $EXCLUIR out/ $FTP_PASTA; quit" > /tmp/conferencia.txt 2>&1 || true
-            FALTAM=$(grep -c '^get ' /tmp/conferencia.txt || true)
+            if lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --dry-run $EXCLUIR out/ $FTP_PASTA; quit" > /tmp/conferencia.txt 2>&1; then
+              FALTAM=$(grep -c '^get ' /tmp/conferencia.txt || true)
+            else
+              FALTAM="?"  # a conferência não conseguiu conectar: não dá para dizer que está igual
+            fi
             rm -f /tmp/conferencia.txt
             if [ "$FALTAM" = "0" ]; then echo "Conferido: servidor igual ao site montado."; exit 0; fi
-            echo "::warning::$FALTAM arquivo(s) diferentes no servidor depois do envio $tentativa. Tentando de novo."
+            echo "::warning::Conferência depois do envio $tentativa: $FALTAM arquivo(s) diferentes (? = não conectou). Tentando de novo."
           done
           echo "::error::O servidor ainda tem arquivos diferentes depois de 3 envios. O site pode estar incompleto."
           exit 1
