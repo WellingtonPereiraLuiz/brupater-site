@@ -82,6 +82,7 @@ jobs:
         # Só leitura e sem senha: mostra para quais nomes o certificado do servidor
         # vale. FTP_SERVIDOR precisa ser um desses nomes, não o IP.
         run: |
+          echo "Nome reverso do servidor: $(dig +short -x "$FTP_SERVIDOR" 2>/dev/null || true)"
           echo | timeout 20 openssl s_client -connect "$FTP_SERVIDOR:21" -starttls ftp 2>/dev/null \
             | openssl x509 -noout -subject -ext subjectAltName \
             || echo "::warning::Não consegui ler o certificado do servidor FTP."
