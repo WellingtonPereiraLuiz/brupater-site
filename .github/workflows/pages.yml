@@ -3,7 +3,8 @@
 #
 # O GitHub Pages só serve arquivos prontos e numa subpasta (/brupater-site),
 # por isso usamos o modo estático com NEXT_PUBLIC_BASE_PATH.
-# A hospedagem oficial continua sendo o Firebase (sem subpasta).
+# A hospedagem oficial é a Hostinger, no domínio próprio (workflow hostinger.yml).
+# Este workflow sai quando o domínio estiver no ar (o repositório vai ficar privado).
 name: GitHub Pages
 
 on:
