@@ -28,6 +28,14 @@ export function mensagemDeErro(erro: unknown): string {
         return "Sem conexão com o servidor. Confira a internet e tente de novo.";
       case "permission-denied":
         return "Esta conta não tem permissão para editar o site.";
+      case "storage/unauthorized":
+      case "storage/unauthenticated":
+        return "Esta conta não tem permissão para enviar imagens. Saia e entre de novo; se continuar, avise o Wellington.";
+      case "storage/retry-limit-exceeded":
+      case "storage/canceled":
+      case "storage/unknown":
+        return "Não consegui enviar a imagem. Confira a internet e tente de novo.";
+      case "storage/quota-exceeded":
       case "resource-exhausted":
         return "O limite gratuito do banco foi atingido hoje. Avise o Wellington.";
       default:

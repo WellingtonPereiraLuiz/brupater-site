@@ -30,6 +30,7 @@ import { MESES, dataExtenso, estadoAgenda, estadoSessao } from "@/lib/agenda";
 import { embedMusica } from "@/lib/musica";
 import { enviarRedefinicao, entrar, ouvirUsuario, sair as sairDoFirebase, type Usuario } from "@/lib/firebase/auth";
 import { mensagemDeErro } from "@/lib/firebase/erros";
+import { enviarImagem } from "@/lib/firebase/imagens";
 import { MODO_LOCAL } from "@/lib/firebase/projetos";
 import { DESENVOLVEDOR } from "@/lib/creditos";
 import { liberarConteudo } from "@/lib/firebase/antiPiscada";
@@ -614,8 +615,10 @@ export function iniciarPainel(): () => void {
     if (el.hasAttribute("data-rerender") || el.tagName === "SELECT" || tipo === "bool" || caminho.indexOf("aparencia.fontes") === 0) render();
   }
 
-  /* imagens enviadas: reduz pra no máximo `max` px e vira texto (data URL),
-     pra caber no armazenamento do navegador */
+  /* imagens enviadas: reduz pra no máximo `max` px e redesenha num canvas
+     (isso também apaga os dados escondidos da foto, como o GPS do celular).
+     Depois enviarImagem() manda pro Storage e devolve o endereço;
+     no modo local ela continua como texto (data URL). */
   const webpOk = (() => { try { return document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch { return false; } })();
   function processarImagem(arquivo: File, max: number): Promise<string> {
     return new Promise((ok, falha) => {
@@ -662,9 +665,10 @@ export function iniciarPainel(): () => void {
       if (el.dataset.img && el.files && el.files[0]) {
         const grande = /^cenas\.|^projetos\./.test(el.dataset.img);
         const caminho = el.dataset.img;
-        processarImagem(el.files[0], grande ? 1800 : 1200).then((dataUrl) => {
-          set(caminho, dataUrl); limparMiniatura(caminho); marcarSujo(); render(); toast("Imagem carregada. Lembre de salvar.");
-        }).catch((err: Error) => toast(err.message, true));
+        if (!MODO_LOCAL) toast("Enviando a imagem…");
+        processarImagem(el.files[0], grande ? 1800 : 1200).then(enviarImagem).then((endereco) => {
+          set(caminho, endereco); limparMiniatura(caminho); marcarSujo(); render(); toast("Imagem carregada. Lembre de salvar.");
+        }).catch((err: unknown) => toast(err instanceof Error && !("code" in err) ? err.message : mensagemDeErro(err), true));
       }
       if (el.dataset.addGaleria && el.value) {
         get(el.dataset.addGaleria).push({ img: el.value, legenda: "" }); marcarSujo(); render(); toast("Arte adicionada ao projeto.");
@@ -672,12 +676,22 @@ export function iniciarPainel(): () => void {
       }
       if (el.hasAttribute("data-galeria-upload") && el.files && el.files.length) {
         const arquivos = Array.from(el.files);
-        Promise.all(arquivos.map((f) => processarImagem(f, 1200))).then((urls) => {
-          urls.forEach((u, i) => {
-            rascunho.galeria.unshift({ img: u, titulo: arquivos[i].name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), tag: "Personagens", visivel: true });
-          });
-          marcarSujo(); render(); toast(urls.length + (urls.length === 1 ? " arte adicionada" : " artes adicionadas") + " no topo da galeria.");
-        }).catch((err: Error) => toast(err.message, true));
+        /* uma por vez: mostra o progresso e não trava a internet do celular */
+        (async () => {
+          let feitas = 0;
+          for (const f of arquivos) {
+            if (!MODO_LOCAL) toast("Enviando " + (feitas + 1) + " de " + arquivos.length + "…");
+            const endereco = await enviarImagem(await processarImagem(f, 1200));
+            rascunho.galeria.unshift({ img: endereco, titulo: f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), tag: "Personagens", visivel: true });
+            feitas++;
+          }
+          return feitas;
+        })().then((n) => {
+          marcarSujo(); render(); toast(n + (n === 1 ? " arte adicionada" : " artes adicionadas") + " no topo da galeria. Lembre de salvar.");
+        }).catch((err: unknown) => {
+          marcarSujo(); render();
+          toast(err instanceof Error && !("code" in err) ? err.message : mensagemDeErro(err), true);
+        });
       }
       if (el.hasAttribute("data-importar") && el.files && el.files[0]) {
         el.files[0].text().then((txt) => {
