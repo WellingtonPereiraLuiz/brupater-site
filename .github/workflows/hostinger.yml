@@ -1,0 +1,104 @@
+# Publica o site na Hostinger (domínio próprio) a cada push na main.
+#
+# Monta o site estático (pasta out/, sem a subpasta /brupater-site) e envia
+# por FTPS (FTP com criptografia) para a pasta do site na Hostinger.
+#
+# Configuração (Settings → Secrets and variables → Actions):
+#   Segredos (Secrets):   FTP_SERVIDOR, FTP_USUARIO, FTP_SENHA
+#   Variáveis (Variables): SITE_URL         ex.: https://seudominio.com.br
+#                          FTP_PASTA        pasta no servidor (padrão: ./ , a raiz da conta FTP)
+#                          FTP_VERIFICAR_CERT  "nao" só se a Hostinger usar certificado que não bate com o servidor
+# Sem os segredos, o workflow só avisa e não falha.
+#
+# O envio usa lftp (programa padrão do Linux) em vez de uma ação de terceiros,
+# para a senha do FTP não passar por código de fora.
+name: Publicar na Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FTP_SERVIDOR: ${{ secrets.FTP_SERVIDOR }}
+      FTP_USUARIO: ${{ secrets.FTP_USUARIO }}
+      FTP_SENHA: ${{ secrets.FTP_SENHA }}
+      FTP_PASTA: ${{ vars.FTP_PASTA || './' }}
+      FTP_VERIFICAR_CERT: ${{ vars.FTP_VERIFICAR_CERT || 'sim' }}
+    steps:
+      - name: Conferir configuração
+        id: config
+        run: |
+          if [ -z "$FTP_SERVIDOR" ] || [ -z "$FTP_USUARIO" ] || [ -z "$FTP_SENHA" ]; then
+            echo "::warning::Faltam os segredos FTP_SERVIDOR, FTP_USUARIO ou FTP_SENHA. Nada foi publicado."
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.config.outputs.pronto == 'sim'
+        uses: actions/checkout@v4
+      - if: steps.config.outputs.pronto == 'sim'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.config.outputs.pronto == 'sim'
+        run: npm ci
+
+      - name: Montar o site (sem subpasta)
+        if: steps.config.outputs.pronto == 'sim'
+        run: npm run build:estatico
+        env:
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Cache longo para arquivos com nome único
+        if: steps.config.outputs.pronto == 'sim'
+        # os arquivos em _next/static mudam de nome a cada versão, então o navegador pode guardar por 1 ano
+        run: |
+          printf '%s\n' '<IfModule mod_headers.c>' \
+            '  Header set Cache-Control "public, max-age=31536000, immutable"' \
+            '</IfModule>' > out/_next/static/.htaccess
+
+      - name: Instalar lftp
+        if: steps.config.outputs.pronto == 'sim'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Enviar por FTPS e conferir
+        if: steps.config.outputs.pronto == 'sim'
+        # --delete apaga do servidor o que não existe mais no site (versões antigas),
+        # exceto .well-known (certificado SSL) e cgi-bin, que são da Hostinger.
+        # Depois de enviar, confere (--dry-run) se ficou algum arquivo diferente no
+        # servidor; se ficou, envia de novo (até 3 vezes) e, se ainda não bater, falha.
+        # A saída da conferência tem o endereço com a senha: só contamos as linhas.
+        run: |
+          VERIFICAR=yes; [ "$FTP_VERIFICAR_CERT" = "nao" ] && VERIFICAR=no
+          CONFIG="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $VERIFICAR; set net:max-retries 3; set net:timeout 30"
+          EXCLUIR="--exclude-glob .well-known/ --exclude-glob cgi-bin/"
+          for tentativa in 1 2 3; do
+            echo "Envio, tentativa $tentativa"
+            lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --delete --parallel=4 --verbose=1 $EXCLUIR out/ $FTP_PASTA; quit"
+            lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --dry-run $EXCLUIR out/ $FTP_PASTA; quit" > /tmp/conferencia.txt 2>&1 || true
+            FALTAM=$(grep -c '^get ' /tmp/conferencia.txt || true)
+            rm -f /tmp/conferencia.txt
+            if [ "$FALTAM" = "0" ]; then echo "Conferido: servidor igual ao site montado."; exit 0; fi
+            echo "::warning::$FALTAM arquivo(s) diferentes no servidor depois do envio $tentativa. Tentando de novo."
+          done
+          echo "::error::O servidor ainda tem arquivos diferentes depois de 3 envios. O site pode estar incompleto."
+          exit 1
+
+      - name: Resumo
+        if: steps.config.outputs.pronto == 'sim'
+        run: echo "Site publicado em ${{ vars.SITE_URL || 'domínio da Hostinger' }}" >> "$GITHUB_STEP_SUMMARY"
