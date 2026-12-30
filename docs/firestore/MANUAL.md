@@ -27,7 +27,7 @@ Faça três vezes (dev, staging, prod). IDs sugeridos: `brupater-dev`, `brupater
 ## Contas da Bru e do Wellington (em cada projeto)
 
 - [ ] **Authentication → Usuários → Adicionar usuário** com o e-mail da Bru e uma senha aleatória longa que ninguém precisa saber.
-- [ ] Na tela de login do painel, clicar em "Esqueci a senha" com o e-mail da Bru: ela recebe o e-mail e define a própria senha. A senha dela nunca passa por você.
+- [ ] A Bru entra com a senha provisória e troca na aba **Minha conta** do painel (pede a senha atual de novo). Não há "Esqueci a senha" no site: se ela esquecer, o Wellington define uma senha provisória pelo console (Authentication → Users → ⋮ → Redefinir senha).
 - [ ] Repetir para o Wellington.
 - [ ] Copiar o **UID** de cada um (coluna da lista de usuários).
 - [ ] **Firestore → Iniciar coleção** `admins` → ID do documento = UID da Bru → campo `nome` (string) = `Bru`. Repetir com o UID do Wellington.

@@ -1,13 +1,15 @@
 import { FirebaseError } from "firebase/app";
 import {
+  EmailAuthProvider,
   browserSessionPersistence,
   connectAuthEmulator,
   getAuth,
   onAuthStateChanged,
-  sendPasswordResetEmail,
+  reauthenticateWithCredential,
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
+  updatePassword,
   type Auth,
   type Unsubscribe,
 } from "firebase/auth";
@@ -109,8 +111,23 @@ export function ouvirUsuario(aoMudar: (usuario: Usuario | null) => void): Unsubs
   });
 }
 
-/** E-mail de redefinição do próprio Firebase. A senha nunca passa por chat. */
-export function enviarRedefinicao(email: string): Promise<void> {
-  if (MODO_LOCAL) return Promise.reject(new Error("No modo local não há redefinição de senha."));
-  return sendPasswordResetEmail(autenticacao(), email.trim());
+/**
+ * A Bru troca a própria senha pelo painel (aba "Minha conta").
+ * Pede a senha atual de novo antes: quem achar o painel aberto não consegue
+ * trocar a senha e trancar a dona da conta do lado de fora.
+ * A política de senha do Firebase (mínimo de 12, modo "Require") também vale aqui.
+ * Esqueceu a senha? Não há redefinição pelo site: o Wellington cria uma
+ * senha provisória pelo console do Firebase.
+ */
+export async function trocarSenha(atual: string, nova: string): Promise<void> {
+  if (MODO_LOCAL) throw new Error("No modo local a senha fica no código e não dá para trocar pelo painel.");
+  const user = autenticacao().currentUser;
+  if (!user || !user.email) throw new Error("Saia e entre de novo antes de trocar a senha.");
+  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, atual));
+  await updatePassword(user, nova);
+}
+
+/** e-mail de quem está logado (para mostrar na aba "Minha conta") */
+export function emailAtual(): string | null {
+  return MODO_LOCAL ? null : autenticacao().currentUser?.email ?? null;
 }

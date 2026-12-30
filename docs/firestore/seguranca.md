@@ -17,9 +17,10 @@ A Bru só usa o painel (`/admin`). Ela **não** tem acesso ao console do Firebas
 | Perguntas | perguntas e respostas | texto |
 | Cores e visual | cores, fontes (lista fixa), efeitos, tema | cor `#RRGGBB`, nome de fonte |
 | Backup | baixar cópia, restaurar de arquivo, versões anteriores, voltar ao original | o conteúdo inteiro |
+| Minha conta | trocar a própria senha (pede a senha atual antes; mínimo de 12 caracteres) | senha (fica só no Firebase Authentication) |
 
 Todo o conteúdo fica num documento só: `conteudo/site` (limite do Firestore: 1 MiB; o painel para em 900 KB).
-Imagens não vão para o banco: o banco guarda só o endereço de cada uma (ver "Imagens", abaixo).
+Imagens não vão para o banco: ficam no Firebase Storage (`imagens/<ano>/<nome>.webp`), e o banco guarda só o endereço de cada uma.
 
 ## Camadas de proteção
 
@@ -31,27 +32,27 @@ Imagens não vão para o banco: o banco guarda só o endereço de cada uma (ver 
 | Histórico | Cada gravação guarda a versão anterior em `historico/`. O site não consegue alterar nem apagar o histórico. | `firestore.rules` | pronto |
 | Como é mostrado | Texto sempre escapado; links só `https`, âncora ou caminho do site (bloqueia `javascript:` e `//outro-site`); trilha só YouTube, Spotify e SoundCloud; cor só `#RRGGBB`; fonte só nome simples; foco só `X% Y%`. | `src/lib/util.ts`, `src/lib/tema.ts`, `src/lib/musica.ts` | pronto |
 | Imagem enviada | O painel redesenha a imagem antes de enviar: reduz o tamanho e **apaga os dados escondidos da foto (como a localização GPS do celular)**. | `processarImagem()` em `motor.ts` | pronto |
-| Onde as imagens ficam | Precisa de um lugar próprio para guardar arquivos. | — | **a decidir** |
+| Onde as imagens ficam | Firebase Storage. Só admins enviam e apagam; só imagem webp, jpeg ou png, até 3 MB; arquivo enviado não pode ser sobrescrito; cache de 1 ano no navegador. | `storage.rules`, `src/lib/firebase/imagens.ts` | pronto |
 | Conta | Configurações do console (lista abaixo). | console do Firebase | a fazer |
 | Custo | Alerta de orçamento no Google Cloud. | console | a fazer |
 | Backup mensal | Cópia automática dos textos e das imagens. | GitHub Actions | a fazer |
 
-Testes: `npm run test:regras` (17 testes no emulador, incluindo campo estranho, tipo errado e lista grande demais).
+Testes: `npm run test:regras` (26 testes no emulador: 17 do Firestore e 9 do Storage, incluindo campo estranho, lista grande demais, arquivo que não é imagem, imagem grande demais e conta que não é admin).
 
-## Imagens: as duas opções
+Publicar as regras na nuvem (depois de cada mudança nelas): `npx firebase deploy --only firestore:rules,storage`.
 
-| | Firebase Storage | Pasta na Hostinger |
-| --- | --- | --- |
-| Plano do Firebase | Blaze (cartão cadastrado; uso pequeno continua grátis) | Spark (sem cartão, sem cobrança possível) |
-| Segurança do envio | Regras do próprio Firebase, testáveis no emulador | Script PHP próprio: precisa checar o login, o tipo e o tamanho do arquivo, e impedir que um arquivo enviado rode como código |
-| Custo se alguém abusar | Cobrado em dólar, sem teto (o alerta só avisa) | Sem custo extra; o plano tem banda ilimitada |
-| Trabalho para manter | Pouco | Mais (código PHP e atualizações) |
+## Imagens: por que o Firebase Storage
+
+Escolhido em dez/2026, no lugar de uma pasta na Hostinger. O envio de arquivos é uma das portas mais atacadas na web: no Storage, quem protege a porta é o Google, com regras testáveis no emulador, em vez de um script PHP próprio. O custo fica na faixa grátis no uso normal (5 GB guardados e 100 GB de transferência por mês). Exige o plano Blaze; há alerta de orçamento de R$ 10.
 
 ## Checklist do console do Firebase (Wellington)
 
 - Authentication → Configurações → **desligar a criação de contas** pelo site (só o Wellington cria contas, pelo console).
 - Authentication → Configurações → **proteção contra enumeração de e-mail** ligada.
-- Senha da Bru com 12+ caracteres; verificação em duas etapas na conta Google do Wellington.
+- Authentication → Configurações → **Política de senha**: modo **Require enforcement**, mínimo de 12 caracteres. Vale também quando a Bru troca a senha pelo painel.
+- Authentication → Configurações → Ações do usuário: **desligar "Ativar exclusão"** (ninguém apaga a própria conta pelo site).
+- Senha provisória da Bru com 12+ caracteres, passada por um canal diferente do e-mail; ela troca na aba "Minha conta". Esqueceu: o Wellington redefine pelo console (não há "Esqueci a senha" no site).
+- Verificação em duas etapas na conta Google do Wellington.
 - Domínios autorizados: só o domínio do site (tirar os que não forem usados).
 - `admins/{uid}`: só os UIDs da Bru e do Wellington, criados pelo console.
 - Alerta de orçamento (se usar o plano Blaze).

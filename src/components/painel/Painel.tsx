@@ -29,7 +29,8 @@ export function Painel() {
           <label className="campo"><span>Senha</span><input id="login-senha" type="password" autoComplete="current-password" required /></label>
           <p className="erro" id="login-erro" hidden>{MODO_LOCAL ? "Usuário" : "E-mail"} ou senha incorretos.</p>
           <button className="btn cheio" type="submit">Entrar</button>
-          <button className="login-voltar login-esqueci" type="button" id="login-esqueci" hidden={MODO_LOCAL}>Esqueci a senha</button>
+          {/* não há redefinição de senha pelo site: quem cria e destrava contas é o Wellington, pelo console */}
+          {!MODO_LOCAL && <p className="login-dica">Esqueceu a senha? Fale com o Wellington.</p>}
           {/* link comum (recarrega): o painel e o site usam folhas de estilo diferentes */}
           <a className="login-voltar" href={rota("/")}>&#8592; voltar para o site</a>
         </form>

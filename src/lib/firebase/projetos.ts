@@ -7,8 +7,9 @@ import type { FirebaseOptions } from "firebase/app";
  * não dá acesso. Quem protege os dados são as regras (firestore.rules).
  * Chave de conta de serviço (.json com chave privada) NUNCA entra aqui.
  *
- * Preencha dev, staging e prod copiando do console:
- * Configurações do projeto → Seus apps → app Web → firebaseConfig.
+ * Copiado do console: Configurações do projeto → Seus apps → app Web → firebaseConfig.
+ * Hoje só existe o projeto de produção (brupater-site). Para testes use o
+ * emulador local (npm run emuladores); dev e staging ficam vazios.
  */
 export type Ambiente = "emulador" | "dev" | "staging" | "prod";
 
@@ -27,10 +28,19 @@ export const CONFIGS: Record<Ambiente, FirebaseOptions> = {
     apiKey: "demo-chave",
     authDomain: "demo-brupater.firebaseapp.com",
     projectId: "demo-brupater",
+    storageBucket: "demo-brupater.appspot.com",
   },
   dev: PENDENTE,
   staging: PENDENTE,
-  prod: PENDENTE,
+  // Projeto brupater-site (dono: Wellington). Criado em dez/2026.
+  prod: {
+    apiKey: "AIzaSyC9Rjwqktm7ST5R9bGCC0DhqZ14777RiB4",
+    authDomain: "brupater-site.firebaseapp.com",
+    projectId: "brupater-site",
+    storageBucket: "brupater-site.firebasestorage.app",
+    messagingSenderId: "92658670453",
+    appId: "1:92658670453:web:098c6f6180d025180c913c",
+  },
 };
 
 function lerAmbiente(): Ambiente {

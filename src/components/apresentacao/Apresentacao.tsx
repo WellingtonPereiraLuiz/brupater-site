@@ -96,7 +96,7 @@ export function Apresentacao() {
                 ) : (
                   <>
                     <p><b>Acesso do painel</b></p>
-                    <p>Entre com o seu e-mail e a senha que você criou. Esqueceu? Use &quot;Esqueci a senha&quot; na tela de entrada.</p>
+                    <p>Entre com o seu e-mail e a sua senha. Para trocar a senha, use a aba &quot;Minha conta&quot; dentro do painel. Esqueceu? Fale com o Wellington.</p>
                   </>
                 )}
               </div>

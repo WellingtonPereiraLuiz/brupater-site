@@ -21,13 +21,27 @@ export function mensagemDeErro(erro: unknown): string {
       case "auth/user-not-found":
       case "auth/wrong-password":
         return MODO_LOCAL ? "Usuário ou senha incorretos." : "E-mail ou senha incorretos.";
+      case "auth/password-does-not-meet-requirements":
+      case "auth/weak-password":
+        return "A senha nova precisa ter pelo menos 12 caracteres.";
+      case "auth/requires-recent-login":
+      case "auth/user-token-expired":
+        return "Por segurança, saia e entre de novo antes de trocar a senha.";
       case "auth/too-many-requests":
-        return "Muitas tentativas. Espere alguns minutos ou redefina a senha.";
+        return "Muitas tentativas. Espere alguns minutos e tente de novo.";
       case "auth/network-request-failed":
       case "unavailable":
         return "Sem conexão com o servidor. Confira a internet e tente de novo.";
       case "permission-denied":
         return "Esta conta não tem permissão para editar o site.";
+      case "storage/unauthorized":
+      case "storage/unauthenticated":
+        return "Esta conta não tem permissão para enviar imagens. Saia e entre de novo; se continuar, avise o Wellington.";
+      case "storage/retry-limit-exceeded":
+      case "storage/canceled":
+      case "storage/unknown":
+        return "Não consegui enviar a imagem. Confira a internet e tente de novo.";
+      case "storage/quota-exceeded":
       case "resource-exhausted":
         return "O limite gratuito do banco foi atingido hoje. Avise o Wellington.";
       default:
