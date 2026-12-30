@@ -17,6 +17,7 @@ A Bru só usa o painel (`/admin`). Ela **não** tem acesso ao console do Firebas
 | Perguntas | perguntas e respostas | texto |
 | Cores e visual | cores, fontes (lista fixa), efeitos, tema | cor `#RRGGBB`, nome de fonte |
 | Backup | baixar cópia, restaurar de arquivo, versões anteriores, voltar ao original | o conteúdo inteiro |
+| Minha conta | trocar a própria senha (pede a senha atual antes; mínimo de 12 caracteres) | senha (fica só no Firebase Authentication) |
 
 Todo o conteúdo fica num documento só: `conteudo/site` (limite do Firestore: 1 MiB; o painel para em 900 KB).
 Imagens não vão para o banco: ficam no Firebase Storage (`imagens/<ano>/<nome>.webp`), e o banco guarda só o endereço de cada uma.
@@ -48,7 +49,10 @@ Escolhido em dez/2026, no lugar de uma pasta na Hostinger. O envio de arquivos �
 
 - Authentication → Configurações → **desligar a criação de contas** pelo site (só o Wellington cria contas, pelo console).
 - Authentication → Configurações → **proteção contra enumeração de e-mail** ligada.
-- Senha da Bru com 12+ caracteres; verificação em duas etapas na conta Google do Wellington.
+- Authentication → Configurações → **Política de senha**: modo **Require enforcement**, mínimo de 12 caracteres. Vale também quando a Bru troca a senha pelo painel.
+- Authentication → Configurações → Ações do usuário: **desligar "Ativar exclusão"** (ninguém apaga a própria conta pelo site).
+- Senha provisória da Bru com 12+ caracteres, passada por um canal diferente do e-mail; ela troca na aba "Minha conta". Esqueceu: o Wellington redefine pelo console (não há "Esqueci a senha" no site).
+- Verificação em duas etapas na conta Google do Wellington.
 - Domínios autorizados: só o domínio do site (tirar os que não forem usados).
 - `admins/{uid}`: só os UIDs da Bru e do Wellington, criados pelo console.
 - Alerta de orçamento (se usar o plano Blaze).

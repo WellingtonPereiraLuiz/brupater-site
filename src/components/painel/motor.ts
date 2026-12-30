@@ -28,7 +28,7 @@ import { copiaProfunda, esc, img, rota, urlSegura } from "@/lib/util";
 import { ICONES, iconeSvg } from "@/lib/icones";
 import { MESES, dataExtenso, estadoAgenda, estadoSessao } from "@/lib/agenda";
 import { embedMusica } from "@/lib/musica";
-import { enviarRedefinicao, entrar, ouvirUsuario, sair as sairDoFirebase, type Usuario } from "@/lib/firebase/auth";
+import { emailAtual, entrar, ouvirUsuario, sair as sairDoFirebase, trocarSenha, type Usuario } from "@/lib/firebase/auth";
 import { mensagemDeErro } from "@/lib/firebase/erros";
 import { enviarImagem } from "@/lib/firebase/imagens";
 import { MODO_LOCAL } from "@/lib/firebase/projetos";
@@ -185,7 +185,8 @@ export function iniciarPainel(): () => void {
     { id: "perguntas", nome: "Perguntas", icone: "email", render: abaPerguntas, desc: "As perguntas e respostas da página de encomendas.", previa: "/encomendas" },
     { id: "aparencia", nome: "Cores e visual", icone: "musica", render: abaAparencia, desc: "Cores do modo claro e do escuro, fontes, tela de carregamento e efeitos.", previa: null },
     { id: "backup", nome: "Backup", icone: "loja", render: abaBackup, desc: "Baixar uma cópia de tudo e restaurar.", previa: null },
-  ];
+    { id: "conta", nome: "Minha conta", icone: "email", render: abaConta, desc: "Trocar a senha de entrada do painel.", previa: null },
+  ].filter((a) => a.id !== "conta" || !MODO_LOCAL); // no modo local a senha fica no código
 
   function renderAbas() {
     $("#abas").innerHTML = ABAS.map((a, i) =>
@@ -567,6 +568,19 @@ export function iniciarPainel(): () => void {
         '<button type="button" class="btn perigo" data-restaurar>Restaurar versão original</button>');
   }
 
+  function abaConta() {
+    const email = emailAtual();
+    return secao("Trocar senha", "Use uma senha de pelo menos 12 caracteres. Uma frase com palavras soltas é fácil de lembrar e difícil de adivinhar (por exemplo: pincel-roxo-na-janela).",
+        (email ? '<p class="uso">Conta: <b>' + esc(email) + "</b></p>" : "") +
+        '<form class="conta-senha" data-form-senha autocomplete="on">' +
+        '<input type="text" name="username" autocomplete="username" value="' + esc(email || "") + '" hidden>' +
+        '<label class="campo"><span>Senha atual</span><input type="password" data-senha="atual" autocomplete="current-password" required></label>' +
+        '<label class="campo"><span>Senha nova</span><input type="password" data-senha="nova" autocomplete="new-password" minlength="12" required></label>' +
+        '<label class="campo"><span>Repita a senha nova</span><input type="password" data-senha="confirma" autocomplete="new-password" minlength="12" required></label>' +
+        '<div class="botoes"><button type="submit" class="btn cheio" data-trocar-senha>Trocar senha</button></div></form>') +
+      secao("Esqueceu a senha?", "Fale com o Wellington. Ele cria uma senha provisória para você, e depois você troca aqui.", "");
+  }
+
   /* ===================== mudanças ===================== */
   function marcarSujo() {
     agendarPrevia();
@@ -942,12 +956,28 @@ export function iniciarPainel(): () => void {
       .then(() => { $<HTMLInputElement>("#login-senha").value = ""; }) // o painel abre pelo ouvirUsuario
       .catch((err) => { erro.textContent = mensagemDeErro(err); erro.hidden = false; });
   });
-  ouvir($("#login-esqueci"), "click", () => {
-    const email = $<HTMLInputElement>("#login-usuario").value.trim();
-    if (!email) { toast("Digite seu e-mail no campo acima e toque em \"Esqueci a senha\" de novo.", true); return; }
-    enviarRedefinicao(email)
-      .then(() => toast("Se esse e-mail tiver uma conta, enviamos o link para criar uma senha nova."))
-      .catch((err) => toast(mensagemDeErro(err), true));
+  /* aba "Minha conta": a Bru troca a própria senha (pede a atual de novo antes) */
+  ouvir($("#aba"), "submit", (e: Event) => {
+    const form = (e.target as HTMLElement).closest<HTMLFormElement>("[data-form-senha]");
+    if (!form) return;
+    e.preventDefault();
+    const campo = (n: string) => form.querySelector<HTMLInputElement>('[data-senha="' + n + '"]')!;
+    const atual = campo("atual").value, nova = campo("nova").value, confirma = campo("confirma").value;
+    if (nova.length < 12) { toast("A senha nova precisa ter pelo menos 12 caracteres.", true); return; }
+    if (nova !== confirma) { toast("As duas senhas novas não são iguais.", true); return; }
+    if (nova === atual) { toast("A senha nova precisa ser diferente da atual.", true); return; }
+    const botao = form.querySelector<HTMLButtonElement>("[data-trocar-senha]")!;
+    botao.disabled = true; botao.textContent = "Trocando…";
+    trocarSenha(atual, nova)
+      .then(() => { form.reset(); toast("Senha trocada! Use a nova da próxima vez que entrar."); })
+      .catch((err: unknown) => {
+        const codigo = (err as { code?: string }).code;
+        const msg = codigo === "auth/invalid-credential" || codigo === "auth/wrong-password"
+          ? "A senha atual está errada."
+          : err instanceof Error && !codigo ? err.message : mensagemDeErro(err);
+        toast(msg, true);
+      })
+      .finally(() => { botao.disabled = false; botao.textContent = "Trocar senha"; });
   });
   ouvir($("#sair"), "click", () => {
     if (sujo && !confirm("Tem mudanças não salvas. Sair mesmo assim?")) return;

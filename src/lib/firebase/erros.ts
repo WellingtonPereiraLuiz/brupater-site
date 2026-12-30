@@ -21,8 +21,14 @@ export function mensagemDeErro(erro: unknown): string {
       case "auth/user-not-found":
       case "auth/wrong-password":
         return MODO_LOCAL ? "Usuário ou senha incorretos." : "E-mail ou senha incorretos.";
+      case "auth/password-does-not-meet-requirements":
+      case "auth/weak-password":
+        return "A senha nova precisa ter pelo menos 12 caracteres.";
+      case "auth/requires-recent-login":
+      case "auth/user-token-expired":
+        return "Por segurança, saia e entre de novo antes de trocar a senha.";
       case "auth/too-many-requests":
-        return "Muitas tentativas. Espere alguns minutos ou redefina a senha.";
+        return "Muitas tentativas. Espere alguns minutos e tente de novo.";
       case "auth/network-request-failed":
       case "unavailable":
         return "Sem conexão com o servidor. Confira a internet e tente de novo.";
