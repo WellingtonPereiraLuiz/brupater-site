@@ -3,6 +3,12 @@ rules_version = '2';
 // Site Bru Pater: regras do Firestore.
 // Todos leem o conteúdo; só quem está em admins/{uid} grava.
 // Tudo o que não está listado aqui é negado (falhar fechado).
+//
+// Além de QUEM grava, as regras conferem O QUE é gravado: só as seções do
+// site que o painel conhece, cada uma com o tipo certo e listas com tamanho
+// máximo. Assim, mesmo que alguém entre na conta da Bru, não consegue
+// enfiar campos estranhos nem inflar o documento.
+// Ver docs/firestore/seguranca.md.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -17,14 +23,45 @@ service cloud.firestore {
         && request.resource.data.atualizadoEm == request.time;
     }
 
+    // Seções do site (o tipo Site em src/lib/conteudo/tipos.ts).
+    function secoesDoSite() {
+      return ['versao', 'perfil', 'cenas', 'sobre', 'agenda', 'precos', 'paginasAviso',
+              'secaoProjetos', 'projetos', 'galeria', 'links', 'faq', 'aparencia', 'migracoes'];
+    }
+
+    // Campo opcional: se veio, tem que ser do tipo esperado.
+    function ehMapa(d, k)  { return !(k in d) || d[k] is map; }
+    function ehNumero(d, k) { return !(k in d) || d[k] is number; }
+    function ehLista(d, k, max) { return !(k in d) || (d[k] is list && d[k].size() <= max); }
+
+    function formatoDoSite(d) {
+      return ehNumero(d, 'versao')
+        && ehMapa(d, 'perfil') && ehMapa(d, 'cenas') && ehMapa(d, 'sobre')
+        && ehMapa(d, 'agenda') && ehMapa(d, 'precos') && ehMapa(d, 'paginasAviso')
+        && ehMapa(d, 'secaoProjetos') && ehMapa(d, 'aparencia')
+        && ehLista(d, 'galeria', 1000)
+        && ehLista(d, 'projetos', 100)
+        && ehLista(d, 'links', 50)
+        && ehLista(d, 'faq', 100)
+        && ehLista(d, 'migracoes', 200);
+    }
+
     match /conteudo/site {
       allow read: if true;
-      allow create, update: if ehAdmin() && carimboValido();
+      allow create, update: if ehAdmin() && carimboValido()
+        && request.resource.data.keys().hasOnly(secoesDoSite().concat(['atualizadoEm', 'atualizadoPor']))
+        && formatoDoSite(request.resource.data);
       allow delete: if false;
     }
 
+    // Cópia da versão anterior, feita na mesma gravação do conteúdo.
     match /historico/{id} {
-      allow read, create: if ehAdmin();
+      allow read: if ehAdmin();
+      allow create: if ehAdmin()
+        && request.resource.data.keys().hasOnly(secoesDoSite().concat(['atualizadoEm', 'atualizadoPor', 'copiadoEm', 'copiadoPor']))
+        && request.resource.data.copiadoPor == request.auth.uid
+        && request.resource.data.copiadoEm == request.time
+        && formatoDoSite(request.resource.data);
       allow update, delete: if false;
     }
 

@@ -51,14 +51,24 @@ export function aplicarTema(a: ArgsTema): void {
       };
     }
     const c = ap.cores;
+    /* só passa cor no formato #RRGGBB e nome de fonte simples (letras, números e espaço):
+       um valor estranho salvo no banco não consegue mexer em mais nada da página */
+    const corOk = (v: string) => /^#[0-9a-f]{6}$/i.test(String(v || ""));
+    const fonteOk = (v: string, pad: string) => (/^[A-Za-z0-9 ]{1,40}$/.test(String(v || "")) ? v : pad);
+    const pf = a.padrao.fontes;
+    const fontes = {
+      cinema: fonteOk(ap.fontes.cinema, pf.cinema),
+      poster: fonteOk(ap.fontes.poster, pf.poster),
+      mao: fonteOk(ap.fontes.mao, pf.mao),
+    };
     const mapa: Record<string, string> = {
       "--rosa": c.rosa, "--poster": c.poster, "--vinho": c.vinho,
       "--violeta": c.violeta, "--teal": c.teal, "--papel": c.papel, "--noite": c.noite,
     };
-    Object.keys(mapa).forEach((k) => { if (mapa[k]) raiz.style.setProperty(k, mapa[k]); });
-    raiz.style.setProperty("--f-cinema", '"' + ap.fontes.cinema + '", "Playfair Display", Georgia, serif');
-    raiz.style.setProperty("--f-poster", '"' + ap.fontes.poster + '", "Montserrat", system-ui, sans-serif');
-    raiz.style.setProperty("--f-mao", '"' + ap.fontes.mao + '", "Comic Sans MS", cursive');
+    Object.keys(mapa).forEach((k) => { if (corOk(mapa[k])) raiz.style.setProperty(k, mapa[k]); });
+    raiz.style.setProperty("--f-cinema", '"' + fontes.cinema + '", "Playfair Display", Georgia, serif');
+    raiz.style.setProperty("--f-poster", '"' + fontes.poster + '", "Montserrat", system-ui, sans-serif');
+    raiz.style.setProperty("--f-mao", '"' + fontes.mao + '", "Comic Sans MS", cursive');
     raiz.dataset.grao = ap.grao ? "on" : "off";
     raiz.dataset.barras = ap.barras ? "on" : "off";
     raiz.dataset.movimento = ap.movimento;
@@ -100,7 +110,7 @@ export function aplicarTema(a: ArgsTema): void {
     st.textContent = css;
 
     /* fontes do Google Fonts escolhidas no painel (Montserrat sempre, é a do texto) */
-    const familias = [ap.fontes.cinema, ap.fontes.poster, ap.fontes.mao];
+    const familias = [fontes.cinema, fontes.poster, fontes.mao];
     const partes = familias
       .filter((f, i) => familias.indexOf(f) === i && f !== "Montserrat")
       .map((f) => "family=" + encodeURIComponent(f).replace(/%20/g, "+"));

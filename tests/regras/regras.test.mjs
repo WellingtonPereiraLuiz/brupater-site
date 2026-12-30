@@ -17,6 +17,7 @@ import {
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
+import { PADRAO } from "../../src/lib/conteudo/padrao.ts";
 
 const conteudo = { perfil: { nome: "Bru" }, versao: 2, migracoes: [] };
 
@@ -66,7 +67,7 @@ test("3. usuário logado fora de admins não grava", async () => {
 test("4. admin grava conteudo/site e cria historico (juntos)", async () => {
   const db = bru();
   const lote = writeBatch(db);
-  lote.set(doc(db, "historico/2026-10-09T12-00-00-000Z_bru"), { ...conteudo, copiadoEm: serverTimestamp() });
+  lote.set(doc(db, "historico/2026-10-09T12-00-00-000Z_bru"), { ...conteudo, copiadoEm: serverTimestamp(), copiadoPor: "bru" });
   lote.set(doc(db, "conteudo/site"), { ...conteudo, perfil: { nome: "Bru Pater" }, ...carimbo("bru") });
   await assertSucceeds(lote.commit());
 });
@@ -106,4 +107,36 @@ test("extra: ninguém apaga conteudo/site", async () => {
 test("extra: coleções fora do combinado são negadas (ex.: pedidos)", async () => {
   await assertFails(setDoc(doc(bru(), "pedidos/x"), { nome: "cliente" }));
   await assertFails(getDoc(doc(visitante(), "pedidos/x")));
+});
+
+// ---- Formato do conteúdo (docs/firestore/seguranca.md) ----
+
+test("formato: o documento completo do site (PADRAO) é aceito", async () => {
+  const padrao = JSON.parse(JSON.stringify(PADRAO));
+  await assertSucceeds(setDoc(doc(bru(), "conteudo/site"), { ...padrao, ...carimbo("bru") }));
+});
+
+test("formato: campo que não é seção do site é recusado", async () => {
+  await assertFails(setDoc(doc(bru(), "conteudo/site"), { ...conteudo, scriptMalicioso: "<script>", ...carimbo("bru") }));
+});
+
+test("formato: seção com tipo errado é recusada", async () => {
+  await assertFails(setDoc(doc(bru(), "conteudo/site"), { ...conteudo, perfil: "texto no lugar do perfil", ...carimbo("bru") }));
+  await assertFails(setDoc(doc(bru(), "conteudo/site"), { ...conteudo, galeria: { a: 1 }, ...carimbo("bru") }));
+});
+
+test("formato: lista grande demais é recusada", async () => {
+  const galeria = Array.from({ length: 1001 }, (_, i) => ({ img: "assets/x" + i + ".webp" }));
+  await assertFails(setDoc(doc(bru(), "conteudo/site"), { ...conteudo, galeria, ...carimbo("bru") }));
+});
+
+test("formato: historico precisa do carimbo de quem copiou", async () => {
+  const db = bru();
+  await assertFails(setDoc(doc(db, "historico/sem-carimbo"), { ...conteudo, copiadoEm: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, "historico/outro-uid"), { ...conteudo, copiadoEm: serverTimestamp(), copiadoPor: "wellington" }));
+  await assertFails(setDoc(doc(db, "historico/campo-estranho"), { ...conteudo, x: 1, copiadoEm: serverTimestamp(), copiadoPor: "bru" }));
+});
+
+test("formato: visitante não lê historico", async () => {
+  await assertFails(getDoc(doc(visitante(), "historico/antigo")));
 });

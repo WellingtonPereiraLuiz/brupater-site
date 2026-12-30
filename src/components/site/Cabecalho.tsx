@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 import type { PaginaInterna } from "@/lib/conteudo/tipos";
 import { useSite } from "@/lib/useSite";
-import { estilo, img } from "@/lib/util";
+import { estilo, img, focoSeguro } from "@/lib/util";
 
 export function Cabecalho({ pagina }: { pagina: PaginaInterna }) {
   const site = useSite();
@@ -51,7 +51,7 @@ export function Cabecalho({ pagina }: { pagina: PaginaInterna }) {
       <div
         className="cab-img"
         ref={caixa}
-        style={estilo({ backgroundImage: "url('" + url + "')", "--foco": c.foco || "50% 40%" })}
+        style={estilo({ backgroundImage: "url('" + url + "')", "--foco": focoSeguro(c.foco) })}
       ></div>
       <div className="barra-cine topo" aria-hidden="true"></div>
       <div className="barra-cine base" aria-hidden="true"></div>

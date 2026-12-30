@@ -16,7 +16,9 @@ export function esc(txt: unknown): string {
 export function urlSegura(url: unknown, permitirDataImg = false): string {
   const u = String(url || "").trim();
   if (!u) return "";
-  if (/^https?:\/\//i.test(u) || u.charAt(0) === "#" || /^[\w.\-/]+(\.\w+)?([?#].*)?$/.test(u)) return u;
+  if (/^https?:\/\//i.test(u) || u.charAt(0) === "#") return u;
+  /* caminho do próprio site; "//outro.com/..." parece caminho, mas abre outro site */
+  if (!u.startsWith("//") && /^[\w.\-/]+(\.\w+)?([?#].*)?$/.test(u)) return u;
   if (permitirDataImg && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
   return "";
 }
@@ -93,6 +95,12 @@ export function copiarTexto(txt: string): Promise<void> {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, tentar);
     else tentar();
   });
+}
+
+/** ponto de foco de uma imagem ("X% Y%"); qualquer outra coisa vira o padrão */
+export function focoSeguro(foco: unknown, padrao = "50% 40%"): string {
+  const f = String(foco || "").trim();
+  return /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(f) ? f : padrao;
 }
 
 /** estilo com variáveis CSS (ex.: { "--foco": "50% 30%" }) */
