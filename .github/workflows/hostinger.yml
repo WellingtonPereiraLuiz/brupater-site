@@ -36,6 +36,8 @@ jobs:
       FTP_SENHA: ${{ secrets.FTP_SENHA }}
       FTP_PASTA: ${{ vars.FTP_PASTA || './' }}
       FTP_VERIFICAR_CERT: ${{ vars.FTP_VERIFICAR_CERT || 'sim' }}
+      # A Hostinger dá o IP do FTP, mas o certificado do servidor vale para *.hstgr.io.
+      FTP_DOMINIO_CERT: ${{ vars.FTP_DOMINIO_CERT || 'hstgr.io' }}
     steps:
       - name: Conferir configuração
         id: config
@@ -82,7 +84,6 @@ jobs:
         # Só leitura e sem senha: mostra para quais nomes o certificado do servidor
         # vale. FTP_SERVIDOR precisa ser um desses nomes, não o IP.
         run: |
-          echo "Nome reverso do servidor: $(dig +short -x "$FTP_SERVIDOR" 2>/dev/null || true)"
           echo | timeout 20 openssl s_client -connect "$FTP_SERVIDOR:21" -starttls ftp 2>/dev/null \
             | openssl x509 -noout -subject -ext subjectAltName \
             || echo "::warning::Não consegui ler o certificado do servidor FTP."
@@ -95,13 +96,22 @@ jobs:
         # servidor; se ficou, envia de novo (até 3 vezes) e, se ainda não bater, falha.
         # A saída da conferência tem o endereço com a senha: só contamos as linhas.
         run: |
+          # Se FTP_SERVIDOR for um IP, damos a ele um nome dentro do domínio do certificado
+          # (só nesta máquina, pelo /etc/hosts). Assim a conexão vai para o IP que a Hostinger
+          # informou e o certificado continua sendo conferido por completo: só passa um
+          # certificado válido para *.hstgr.io, que só a Hostinger tem.
+          SERVIDOR="$FTP_SERVIDOR"
+          if printf '%s' "$FTP_SERVIDOR" | grep -Eq '^[0-9]{1,3}(\.[0-9]{1,3}){3}$'; then
+            SERVIDOR="publicar-brupater.$FTP_DOMINIO_CERT"
+            echo "$FTP_SERVIDOR $SERVIDOR" | sudo tee -a /etc/hosts > /dev/null
+          fi
           VERIFICAR=yes; [ "$FTP_VERIFICAR_CERT" = "nao" ] && VERIFICAR=no
           CONFIG="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $VERIFICAR; set net:max-retries 3; set net:timeout 30"
           EXCLUIR="--exclude-glob .well-known/ --exclude-glob cgi-bin/"
           for tentativa in 1 2 3; do
             echo "Envio, tentativa $tentativa"
-            lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --delete --parallel=4 --verbose=1 $EXCLUIR out/ $FTP_PASTA; quit"
-            if lftp -u "$FTP_USUARIO","$FTP_SENHA" "$FTP_SERVIDOR" -e "$CONFIG; mirror --reverse --dry-run $EXCLUIR out/ $FTP_PASTA; quit" > /tmp/conferencia.txt 2>&1; then
+            lftp -u "$FTP_USUARIO","$FTP_SENHA" "$SERVIDOR" -e "$CONFIG; mirror --reverse --delete --parallel=4 --verbose=1 $EXCLUIR out/ $FTP_PASTA; quit"
+            if lftp -u "$FTP_USUARIO","$FTP_SENHA" "$SERVIDOR" -e "$CONFIG; mirror --reverse --dry-run $EXCLUIR out/ $FTP_PASTA; quit" > /tmp/conferencia.txt 2>&1; then
               FALTAM=$(grep -c '^get ' /tmp/conferencia.txt || true)
             else
               FALTAM="?"  # a conferência não conseguiu conectar: não dá para dizer que está igual
