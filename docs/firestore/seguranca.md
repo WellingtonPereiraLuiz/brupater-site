@@ -56,6 +56,11 @@ Escolhido em dez/2026, no lugar de uma pasta na Hostinger. O envio de arquivos �
 - Domínios autorizados: só o domínio do site (tirar os que não forem usados).
 - `admins/{uid}`: só os UIDs da Bru e do Wellington, criados pelo console.
 - Alerta de orçamento (se usar o plano Blaze).
+- IAM: a conta `service-92658670453@gcp-sa-firebasestorage.iam.gserviceaccount.com` precisa do papel **Firebase Rules Firestore Service Agent**. Sem ele, as regras do Storage não conseguem consultar `admins` e **todo envio de imagem é recusado** ("não tem permissão"), até para admins. O `firebase deploy --non-interactive` não concede esse papel sozinho. Concedido em 30/12/2026.
+
+## Publicar as regras
+
+O workflow `.github/workflows/regras-firebase.yml` testa as regras no emulador e publica no Firebase quando `firestore.rules` ou `storage.rules` mudam na `main` (ou pelo botão "Run workflow"). Não há chave guardada: o GitHub entra pelo Workload Identity Federation (pool `github`, provedor `brupater-site`, aceito só para este repositório na `main`) como a conta `publicar-regras@brupater-site.iam.gserviceaccount.com`, que só tem os papéis Firebase Rules Admin, Firebase Viewer e Service Usage Consumer. Para cortar esse acesso: IAM → Workload Identity Federation → desativar o provedor `brupater-site`.
 
 ## Pontos de atenção
 
