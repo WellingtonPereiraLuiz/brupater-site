@@ -7,17 +7,22 @@ import { CSS_ANTI_PISCADA, SCRIPT_ANTI_PISCADA } from "@/lib/firebase/antiPiscad
 import { TEMA_CHAVE, aplicarTema } from "@/lib/tema";
 import { InlineScript } from "@/components/InlineScript";
 import { rota } from "@/lib/util";
+import { DESCRICAO, NOMES, URL_SITE, metaPagina } from "@/lib/seo";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 
 const p = PADRAO.perfil;
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "";
-
 export const metadata: Metadata = {
-  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
-  title: { default: p.nome + " · " + p.titulo, template: "%s · " + p.nome },
-  description: p.nome + " (@" + p.handle + "): ilustração e design gráfico. Projetos, portfólio, agenda e encomendas.",
-  icons: { icon: rota("/assets/avatar.webp") },
+  metadataBase: new URL(URL_SITE),
+  title: { default: p.nome + " · Ilustradora e designer gráfica", template: "%s · " + p.nome },
+  ...metaPagina("/", null, DESCRICAO),
+  applicationName: p.nome,
+  authors: [{ name: p.nome, url: URL_SITE }],
+  creator: p.nome,
+  keywords: [...NOMES, "ilustradora", "ilustração", "designer gráfica", "comissões", "encomenda de ilustração", "character design", "pôster", "identidade visual"],
+  icons: { icon: rota("/assets/avatar.webp"), apple: rota("/assets/avatar.webp") },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
