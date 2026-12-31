@@ -50,6 +50,18 @@ export function img(url: unknown): string {
 }
 
 /*
+ * Versão leve de uma arte do portfólio (a "-g", de ~720 px, a mesma da grade).
+ * Para fundos em CSS, que o navegador baixa mesmo fora da tela: no celular a
+ * versão grande não faz diferença e pesava ~1 MB a mais na página inicial.
+ * Imagens enviadas pelo painel não têm versão leve: voltam como estão.
+ */
+export function imgLeve(url: unknown): string {
+  const u = urlSegura(url, true);
+  if (u && /^(\.?\/)?assets\/obras\/[a-z0-9-]+\.webp$/i.test(u) && !/-g\.webp$/i.test(u)) return img(u.replace(/\.webp$/i, "-g.webp"));
+  return img(u);
+}
+
+/*
  * Links internos salvos no formato do site antigo ("encomendas.html") viram
  * as rotas novas ("/encomendas"). Links externos passam sem mudança.
  */

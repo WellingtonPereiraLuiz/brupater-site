@@ -179,7 +179,9 @@ html[data-barras="off"] .abertura-status { top: 86px; }
 
 /* ===== interlúdios ===== */
 .interludio { position: relative; height: 78vh; height: 78svh; min-height: 460px; overflow: hidden; background: #000; color: var(--cine-ink); }
-.interludio-img { position: absolute; inset: 0; background-size: cover; background-position: var(--foco, 50% 40%); }
+.interludio-img { position: absolute; inset: 0; background-size: cover; background-position: var(--foco, 50% 40%); background-image: var(--img); }
+/* celular: a versão leve da arte (o navegador só baixa a que for usar) */
+@media (max-width: 700px) { .interludio-img { background-image: var(--img-leve, var(--img)); } }
 .interludio::after { content: ""; position: absolute; inset: 0; z-index: 1;
   background: linear-gradient(180deg, rgba(0, 0, 0, .5), transparent 30%, transparent 50%, rgba(0, 0, 0, .78)); }
 .interludio .barra-cine { height: 7vh; }
