@@ -1,0 +1,106 @@
+# Teste de estresse do site no ar (só manual: Actions → Teste de estresse → Run workflow).
+#
+# Simula N pessoas visitando brupater.com ao mesmo tempo (tests/estresse/visita.js):
+# página inicial + arquivos, conteúdo do Firestore, portfólio e agenda.
+# Os níveis rodam um depois do outro, com pausa entre eles.
+# O "pico" opcional junta 10 máquinas do GitHub com 1000 pessoas cada, no mesmo minuto
+# (uma máquina só não consegue imitar 10 mil pessoas de verdade).
+#
+# Custo: cada visita lê 1 documento do Firestore. Os níveis padrão + o pico ficam perto
+# de 50 mil leituras, a cota grátis de um dia. Não rodar todo dia.
+name: Teste de estresse
+
+on:
+  workflow_dispatch:
+    inputs:
+      niveis:
+        description: "Pessoas ao mesmo tempo, um nível depois do outro"
+        default: "20 50 100 200 1000"
+      duracao:
+        description: "Quanto tempo cada nível fica no máximo"
+        default: "40s"
+      pico:
+        description: "Rodar também o pico de 10 mil (10 máquinas × 1000)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: estresse
+  cancel-in-progress: false
+
+jobs:
+  niveis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar k6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(gh release view --repo grafana/k6 --json tagName -q .tagName)
+          mkdir -p "$HOME/bin"
+          curl -sSL "https://github.com/grafana/k6/releases/download/$V/k6-$V-linux-amd64.tar.gz" | tar xz -C /tmp
+          mv /tmp/k6-$V-linux-amd64/k6 "$HOME/bin/k6" && echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Rodar os níveis
+        env:
+          NIVEIS: ${{ inputs.niveis }}
+          DURACAO: ${{ inputs.duracao }}
+        run: |
+          ulimit -n 65535 || true
+          echo "### Teste de estresse: brupater.com" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Pessoas | Req/s | Página (mediana) | Página (p95) | Banco (p95) | Falha página | Falha banco | Bloqueios |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for n in $NIVEIS; do
+            echo "::group::$n pessoas"
+            k6 run --quiet -e PESSOAS="$n" -e DURACAO="$DURACAO" tests/estresse/visita.js || echo "::warning::O nível $n terminou com erro (veja o resumo)."
+            echo "::endgroup::"
+            if [ -f resumo.json ]; then
+              jq -r '"| \(.pessoas) | \(.por_segundo|floor) | \(.pagina_med_ms|floor) ms | \(.pagina_p95_ms|floor) ms | \(.banco_p95_ms|floor) ms | \((.falha_pagina*100)|floor)% | \((.falha_banco*100)|floor)% | \(.bloqueios_429_403) |"' resumo.json >> "$GITHUB_STEP_SUMMARY"
+              rm resumo.json
+            fi
+            sleep 30 # deixa o servidor respirar entre um nível e outro
+          done
+
+  marcar:
+    if: inputs.pico
+    needs: niveis
+    runs-on: ubuntu-latest
+    outputs:
+      alvo: ${{ steps.t.outputs.alvo }}
+    steps:
+      - id: t
+        run: echo "alvo=$(( $(date +%s) + 150 ))" >> "$GITHUB_OUTPUT" # todas as máquinas começam juntas daqui a 2,5 min
+
+  pico:
+    if: inputs.pico
+    needs: marcar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar k6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(gh release view --repo grafana/k6 --json tagName -q .tagName)
+          mkdir -p "$HOME/bin"
+          curl -sSL "https://github.com/grafana/k6/releases/download/$V/k6-$V-linux-amd64.tar.gz" | tar xz -C /tmp
+          mv /tmp/k6-$V-linux-amd64/k6 "$HOME/bin/k6" && echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Esperar o minuto combinado e rodar 1000 pessoas
+        env:
+          ALVO: ${{ needs.marcar.outputs.alvo }}
+          DURACAO: ${{ inputs.duracao }}
+        run: |
+          ulimit -n 65535 || true
+          espera=$(( ALVO - $(date +%s) )); [ "$espera" -gt 0 ] && sleep "$espera"
+          echo "Começou em $(date -u +%T) UTC"
+          k6 run --quiet -e PESSOAS=1000 -e DURACAO="$DURACAO" tests/estresse/visita.js || echo "::warning::Esta parte terminou com erro."
+          [ -f resumo.json ] && { echo "### Pico, parte ${{ matrix.parte }} (1000 pessoas)"; jq . resumo.json | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
