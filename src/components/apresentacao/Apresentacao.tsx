@@ -5,7 +5,7 @@
  * fontes, cores, fluxos e o que ela pode editar sozinha. As partes que
  * dependem do conteúdo (cores, fontes, preços) são lidas do site, então a
  * página acompanha o que for mudado no painel. Os links usam o endereço onde
- * o site estiver aberto (Firebase agora, domínio próprio depois).
+ * o site estiver aberto (brupater.com, ou localhost no computador).
  */
 import type { ReactNode } from "react";
 import { useMontado, useSite } from "@/lib/useSite";
@@ -241,9 +241,10 @@ export function Apresentacao() {
           <div className="estrutura">
             <div><b>4 páginas do site</b><span><code>/</code> início · <code>/portfolio</code> · <code>/agenda</code> · <code>/encomendas</code> · e <code>/projeto</code>, que mostra cada projeto</span></div>
             <div><b>E mais duas</b><span><code>/admin</code> o painel · <code>/apresentacao</code> esta página</span></div>
-            <div><b>Tecnologia</b><span>Feito em <b>Next.js</b> com <b>TypeScript</b>, as mesmas ferramentas de sites profissionais. A troca de página acontece sem recarregar, por isso a música não para. E o site já está pronto pra próxima etapa: o banco de dados.</span></div>
-            <div><b>Onde fica no ar</b><span>Agora no <b>Firebase</b> (Google). Depois, no seu <b>domínio próprio</b>: os links desta página acompanham sozinhos o endereço onde o site estiver.</span></div>
-            <div><b>Imagens</b><span>As do portfólio ficam numa pasta própria, cada uma em duas versões: uma menor pra grade e uma grande pra tela cheia.</span></div>
+            <div><b>Tecnologia</b><span>Feito em <b>Next.js</b> com <b>TypeScript</b>, as mesmas ferramentas de sites profissionais. A troca de página acontece sem recarregar, por isso a música não para.</span></div>
+            <div><b>Onde fica no ar</b><span>No seu domínio <b>brupater.com</b>, numa hospedagem da <b>Hostinger</b> com cadeado de segurança (HTTPS). Cada mudança no código é publicada sozinha e conferida arquivo por arquivo.</span></div>
+            <div><b>Banco de dados</b><span>Os textos, preços e imagens que você salva no painel ficam no <b>Firebase</b> (Google). Qualquer pessoa vê o site, mas só você e o Wellington conseguem mudar, e cada versão salva fica guardada.</span></div>
+            <div><b>Imagens</b><span>As artes que já estavam no portfólio têm duas versões: uma menor pra grade e uma grande pra tela cheia. As que você envia pelo painel são reduzidas e otimizadas sozinhas antes de subir, pra o site continuar leve.</span></div>
             <div><b>Conteúdo</b><span>Todo texto, preço, data, link, cor e fonte mora num lugar só, que o painel edita. Nada fica &quot;preso&quot; no código.</span></div>
             <div><b>Celular primeiro</b><span>Pensado pra tela do celular e ajustado pra tablet e computador.</span></div>
           </div>
