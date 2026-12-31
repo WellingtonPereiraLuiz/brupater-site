@@ -73,12 +73,20 @@ html[data-grao="on"] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: .08; mix-blend-mode: overlay;
 }
+/* No celular, uma camada fixa com mistura (overlay) por cima da página inteira obriga o
+   aparelho a remisturar a tela toda a cada quadro de rolagem: era o que travava.
+   Ali o grão fica numa camada própria, sem mistura, e mais leve. */
+@media (hover: none), (pointer: coarse) {
+  html[data-grao="on"] body::after { mix-blend-mode: normal; opacity: .045; transform: translateZ(0); }
+}
 
 /* ===== entrada dos elementos ao rolar (o site marca data-visto ao aparecer na tela) ===== */
 .surge { opacity: 0; transform: translateY(28px); filter: blur(6px);
   transition: opacity .9s var(--ease-cine), transform .9s var(--ease-cine), filter .9s var(--ease-cine); }
 .surge[data-visto] { opacity: 1; transform: none; filter: none; }
 html[data-movimento="suave"] .surge { transform: translateY(10px); filter: none; }
+/* celular: a entrada não desfoca (filtro animado durante a rolagem pesa) */
+@media (hover: none), (pointer: coarse) { .surge { filter: none; } }
 html[data-movimento="desligado"] .surge { opacity: 1; transform: none; filter: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .surge { opacity: 1; transform: none; filter: none; transition: none; }
