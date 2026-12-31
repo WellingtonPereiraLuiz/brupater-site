@@ -5,7 +5,6 @@ Portfólio, agenda e calculadora de encomendas da artista Brunna Paternostro
 Feito em **Next.js 16 + TypeScript**. Desenvolvido por [Wellington Pereira Luiz](https://wellingtonpereiraluiz.github.io/portfolio/).
 
 - **Site oficial:** https://brupater.com (Hostinger, plano Premium) · painel em https://brupater.com/admin
-- **Prévia (até o domínio estar no ar):** https://wellingtonpereiraluiz.github.io/brupater-site/
 - **Apresentação para a Bru:** https://brupater.com/apresentacao
 - **Repositório:** https://github.com/WellingtonPereiraLuiz/brupater-site
 
@@ -23,8 +22,8 @@ npm run dev        # http://localhost:3000
 | Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Site em modo de desenvolvimento |
-| `npm run build` | Gera o site com servidor (Firebase App Hosting, Node.js) |
-| `npm run build:estatico` | Gera arquivos prontos em `out/` (Firebase Hosting grátis) |
+| `npm run build` | Gera o site com servidor Node.js (não usado na Hostinger) |
+| `npm run build:estatico` | Gera arquivos prontos em `out/` (é o que vai para a Hostinger) |
 | `npm run start` | Roda o site gerado pelo `build` |
 | `npm run lint` / `npm run typecheck` | Verificações de código |
 | `npm run verificar` | Lint + tipos + build (rodar antes de cada push) |
@@ -110,17 +109,16 @@ Configuração em **Settings → Secrets and variables → Actions**:
 `public/.htaccess` cuida de: HTTPS e endereço sem `www`, endereços limpos (`/portfolio` abre `portfolio.html`),
 redirecionar os `.html` antigos, página 404, cache e cabeçalhos de proteção. Testado num Apache local.
 
-### GitHub Pages (prévia) — automático
+### Regras do Firebase — automático
 
-Cada push na `main` publica uma prévia em **https://wellingtonpereiraluiz.github.io/brupater-site/**
-(workflow `.github/workflows/pages.yml`). É o modo estático numa subpasta (`NEXT_PUBLIC_BASE_PATH=/brupater-site`).
-Por isso, links internos usam `LinkSite` ou `rota()` e imagens usam `img()`: nunca escrever `"/assets/..."` direto no código.
+Quando `firestore.rules` ou `storage.rules` mudam na `main`, o workflow `.github/workflows/regras-firebase.yml`
+testa as regras no emulador e publica. Sem chave guardada: ver `docs/firestore/seguranca.md`.
 
-Testar a prévia no computador:
+### Prévia em subpasta (GitHub Pages, desligada)
 
-```bash
-NEXT_PUBLIC_BASE_PATH=/brupater-site npm run build:estatico   # no Windows (PowerShell): $env:NEXT_PUBLIC_BASE_PATH="/brupater-site"; npm run build:estatico
-```
+A prévia no GitHub Pages foi desligada em 30/12/2026, quando brupater.com entrou no ar.
+O código continua aceitando rodar numa subpasta (`NEXT_PUBLIC_BASE_PATH=/brupater-site`):
+por isso links internos usam `LinkSite` ou `rota()` e imagens usam `img()`; nunca escrever `"/assets/..."` direto no código.
 
 ## Painel e Firebase
 
