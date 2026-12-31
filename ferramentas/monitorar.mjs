@@ -19,7 +19,7 @@ import { appendFileSync } from "node:fs";
 import { CONFIGS } from "../src/lib/firebase/projetos.ts";
 import { DESENVOLVEDOR } from "../src/lib/creditos.ts";
 
-const URL_BASE = (process.env.MONITORAR_URL || "https://wellingtonpereiraluiz.github.io/brupater-site").replace(/\/+$/, "");
+const URL_BASE = (process.env.MONITORAR_URL || "https://brupater.com").replace(/\/+$/, "");
 const AMBIENTE = process.env.MONITORAR_AMBIENTE || "prod";
 const PAGINAS = ["/", "/portfolio", "/agenda", "/encomendas", "/projeto", "/admin"];
 /* o rodapé "Site desenvolvido por ..." (src/lib/creditos.ts): muda junto se o crédito mudar */
