@@ -82,6 +82,7 @@ function useBarras() {
   const pathname = usePathname();
   useEffect(() => {
     let agendado = false;
+    let ultimo = -1;
     const aoRolar = () => {
       if (agendado) return;
       agendado = true;
@@ -90,7 +91,14 @@ function useBarras() {
         const topo = document.querySelector<HTMLElement>("[data-topo]");
         if (!topo) return;
         const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.45)));
-        topo.style.setProperty("--barra", String(1 - p));
+        const v = Math.round((1 - p) * 1000) / 1000;
+        /* depois que as barras sumiram, rolar mais não muda nada: não mexe na página */
+        if (v === ultimo) return;
+        ultimo = v;
+        /* só transform nas próprias barras: o celular não refaz o layout a cada quadro */
+        topo.querySelectorAll<HTMLElement>(".barra-cine").forEach((b) => { b.style.transform = "scaleY(" + v + ")"; });
+        const role = topo.querySelector<HTMLElement>(".role");
+        if (role) role.style.transform = "translateY(" + (8 * (1 - v)).toFixed(2) + "vh)";
       });
     };
     aoRolar();

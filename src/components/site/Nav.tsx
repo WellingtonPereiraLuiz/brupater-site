@@ -1,7 +1,7 @@
 "use client";
 
 /* Barra do topo: marca, páginas, botão sol/lua, Encomendar e menu do celular. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { LinkSite } from "./LinkSite";
 import { useMontado, useSite } from "@/lib/useSite";
@@ -89,6 +89,22 @@ export function Nav() {
   const nomeCurto = p.nome || String(p.handle || "").replace(/^[_.@]+/, "");
   const atual = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  /* menu aberto: a página por baixo não rola, e Esc fecha (o foco volta pro botão) */
+  const botaoMenu = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const raiz = document.documentElement;
+    raiz.classList.add("menu-trava");
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setMenu(false); botaoMenu.current?.focus(); }
+    };
+    document.addEventListener("keydown", aoTeclar);
+    return () => {
+      raiz.classList.remove("menu-trava");
+      document.removeEventListener("keydown", aoTeclar);
+    };
+  }, [menu]);
+
   return (
     <header className={"nav" + (solida ? " solida" : "") + (menu ? " menu-aberto" : "")} id="nav">
       <div className="nav-in">
@@ -124,7 +140,8 @@ export function Nav() {
             id="menu-btn"
             aria-expanded={menu}
             aria-controls="menu-movel"
-            aria-label="Abrir menu"
+            aria-label={menu ? "Fechar menu" : "Abrir menu"}
+            ref={botaoMenu}
             onClick={() => setMenu((m) => !m)}
           >
             <span></span>
@@ -132,12 +149,21 @@ export function Nav() {
           </button>
         </div>
       </div>
-      <nav className="menu-movel" id="menu-movel" aria-label="Páginas" hidden={!menu}>
-        {ITENS.concat([ENCOMENDAS]).map((i) => (
-          <LinkSite key={i.href} href={i.href} aria-current={atual(i.href) ? "page" : undefined}>
-            {i.nome}
-          </LinkSite>
-        ))}
+      <nav className="menu-movel" id="menu-movel" aria-label="Páginas" inert={!menu} data-aberto={menu ? "" : undefined}>
+        <ol className="mm-lista">
+          {ITENS.concat([ENCOMENDAS]).map((i, n) => (
+            <li key={i.href} style={{ "--i": n } as CSSProperties}>
+              <LinkSite href={i.href} aria-current={atual(i.href) ? "page" : undefined} onClick={() => setMenu(false)}>
+                <span className="mm-num" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
+                <span className="mm-txt"><span>{i.nome}</span></span>
+              </LinkSite>
+            </li>
+          ))}
+        </ol>
+        <p className="mm-rodape" aria-hidden="true">
+          <span>{nomeCurto}</span>
+          {p.handle ? <span>@{String(p.handle).replace(/^@+/, "")}</span> : null}
+        </p>
       </nav>
     </header>
   );
