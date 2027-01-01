@@ -65,7 +65,7 @@ function pagina(caminho) {
   return r;
 }
 
-export default function () {
+export default function visita() {
   const inicio = pagina("/");
 
   if (arquivos === null && inicio.status === 200) {

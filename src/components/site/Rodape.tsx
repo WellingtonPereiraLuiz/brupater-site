@@ -31,6 +31,10 @@ export function Rodape() {
             <a href={instagramUrl(site)} id="rod-ig" target="_blank" rel="noopener">@{p.instagram}</a>
           </span>
         </div>
+        <p className="direitos">
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {p.nome}. Todos os direitos reservados.
+          <br />As artes deste site não podem ser reproduzidas sem autorização.
+        </p>
         <CreditoDev />
       </div>
     </footer>

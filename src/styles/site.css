@@ -538,6 +538,7 @@ html[data-movimento="desligado"] .menu-movel::before, html[data-movimento="desli
 .rodape-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: -10px 0 28px; }
 .rodape-nav a { text-decoration: none; font-weight: 700; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--cine-ink); }
 .rodape-nav a:hover { color: var(--rosa); }
+.rodape .direitos { margin: 18px 0 0; font-size: .68rem; line-height: 1.7; letter-spacing: .04em; text-align: center; opacity: .75; }
 
 /* grades nunca passam da largura da tela (o conteúdo quebra em vez de empurrar) */
 .agenda-grade, .chamadas, .sessoes, .enc-grade { grid-template-columns: minmax(0, 1fr); }
