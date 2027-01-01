@@ -4,6 +4,9 @@
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+# textos (robots.txt, llms.txt, sitemap) em UTF-8, pra acentos não virarem símbolos
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .txt .xml
 # o Next.js cria pastas com o mesmo nome das páginas (ex.: portfolio/ e portfolio.html):
 # sem isto, /portfolio ganharia um redirecionamento extra para /portfolio/
 DirectorySlash Off
